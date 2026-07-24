@@ -120,9 +120,7 @@ def test_workspace_sync():
 
     test_file = test_workspace / "hello.txt"
 
-    assert test_file.exists(), (
-        "hello.txt should exist on the host workspace"
-    )
+    assert test_file.exists(), "hello.txt should exist on the host workspace"
 
     host_content = test_file.read_text(
         encoding="utf-8",
@@ -134,9 +132,7 @@ def test_workspace_sync():
     # Execution verification
     # ---------------------------------------------------------
 
-    assert result.success, (
-        f"Execution failed: {result.steps}"
-    )
+    assert result.success, f"Execution failed: {result.steps}"
 
     assert len(result.steps) == 3
 
@@ -146,7 +142,4 @@ def test_workspace_sync():
 
     assert result.steps[2].status.value == "SUCCESS"
 
-    assert (
-        "Hello Docker"
-        in result.steps[2].output["stdout"]
-    )
+    assert "Hello Docker" in result.steps[2].output["stdout"]

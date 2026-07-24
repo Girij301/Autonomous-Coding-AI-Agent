@@ -46,7 +46,7 @@ class ExecutionWorker:
     def start(
         cls,
         request: ExecuteRequest,
-        user_id: int, 
+        user_id: int,
     ) -> Thread:
         """
         Spawn a daemon thread for execution.

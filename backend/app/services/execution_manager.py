@@ -53,7 +53,7 @@ class ExecutionManager:
                     request.session_id,
                 )
                 return False
-            
+
             thread = ExecutionWorker.start(request, user_id=user_id)
 
             self._threads[request.session_id] = thread

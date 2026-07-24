@@ -1,17 +1,12 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
 from time import perf_counter
 from typing import Optional
-from pathlib import Path
 
-from app.core.config import settings
 import docker
-from docker.client import DockerClient
-from docker.errors import APIError, DockerException, ImageNotFound, NotFound
-from docker.models.containers import Container
-from docker.models.images import Image
-
+from app.core.config import settings
 from app.core.logger import logger
 from app.docker.container_logs import ContainerLogs
 from app.docker.exceptions import (
@@ -27,6 +22,10 @@ from app.docker.exec_result import ExecResult
 from app.docker.execution_info import ExecutionInfo
 from app.docker.execution_result import ExecutionResult
 from app.docker.types import ContainerConfig
+from docker.client import DockerClient
+from docker.errors import APIError, DockerException, ImageNotFound, NotFound
+from docker.models.containers import Container
+from docker.models.images import Image
 
 
 class DockerManager:
@@ -595,16 +594,15 @@ class DockerManager:
 
             finally:
                 self._client = None
-    #Helper method for docker
+
+    # Helper method for docker
     def resolve_host_workspace(
         self,
         workspace_path: Path,
     ) -> str:
         workspace_root = settings.WORKSPACE_DIR
 
-        relative_path = workspace_path.relative_to(
-            workspace_root
-        )
+        relative_path = workspace_path.relative_to(workspace_root)
 
         host_workspace = (
             settings.DOCKER_WORKSPACE_HOST_DIR.rstrip("\\/")

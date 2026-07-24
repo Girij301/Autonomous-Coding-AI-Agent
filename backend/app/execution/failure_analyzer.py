@@ -51,7 +51,7 @@ class FailureAnalyzer:
                     "Filesystem error.",
                 ),
             )
-        
+
         # Terminal failures
         if action == ActionType.RUN_TERMINAL.value:
             exit_code = output.get("exit_code", -1)

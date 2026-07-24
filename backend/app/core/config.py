@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     # =========================
     # Workspace
     # =========================
-    WORKSPACE_DIR: Path 
+    WORKSPACE_DIR: Path
 
     # =========================
     # Application

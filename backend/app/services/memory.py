@@ -1,7 +1,6 @@
-from sqlalchemy.orm import Session
-
 from app.core.config import settings
 from app.models.message import Message
+from sqlalchemy.orm import Session
 
 
 def save_message(

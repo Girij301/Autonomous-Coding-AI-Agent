@@ -1,8 +1,7 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import Column, DateTime, Integer, String
-
 from app.core.database import Base
+from sqlalchemy import Column, DateTime, Integer, String
 
 
 class User(Base):

@@ -1,7 +1,8 @@
 import io
 import zipfile
-from fastapi import APIRouter, HTTPException
 
+from app.core.database import get_db
+from app.repositories.file_repository import FileRepository
 from app.schemas.common import ToolResponse
 from app.schemas.file_schemas import (
     AppendFileRequest,
@@ -9,20 +10,17 @@ from app.schemas.file_schemas import (
     CreateFileRequest,
     DeleteFileRequest,
     ExistsRequest,
+    FileDownloadResponse,
+    GeneratedFileOut,
     ListDirectoryRequest,
     ReadFileRequest,
     WriteFileRequest,
 )
 from app.services.file_service import FileService
-
-from app.core.database import get_db
-from app.repositories.file_repository import FileRepository
-from app.schemas.file_schemas import FileDownloadResponse, GeneratedFileOut
 from app.services.storage_service import storage_service
-from fastapi import Depends
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
-
+from sqlalchemy.orm import Session
 
 router = APIRouter(prefix="/files", tags=["File Tools"])
 
@@ -139,7 +137,9 @@ def download_generated_file(file_id: int, db: Session = Depends(get_db)):
     if not file_record:
         raise FileNotFoundError(f"File with id {file_id} not found.")
 
-    url = storage_service.generate_presigned_url(file_record.storage_key, expires_in=3600)
+    url = storage_service.generate_presigned_url(
+        file_record.storage_key, expires_in=3600
+    )
 
     return FileDownloadResponse(
         download_url=url,
@@ -147,13 +147,16 @@ def download_generated_file(file_id: int, db: Session = Depends(get_db)):
         expires_in=3600,
     )
 
+
 @router.get("/generated/{execution_id}/download-zip")
 def download_generated_files_zip(execution_id: int, db: Session = Depends(get_db)):
     repo = FileRepository(db)
     files = repo.list_by_execution(execution_id)
 
     if not files:
-        raise HTTPException(status_code=404, detail="No generated files found for this execution.")
+        raise HTTPException(
+            status_code=404, detail="No generated files found for this execution."
+        )
 
     zip_buffer = io.BytesIO()
 

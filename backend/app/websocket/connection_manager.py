@@ -1,8 +1,7 @@
 from collections import defaultdict
 
-from fastapi import WebSocket
-
 from app.core.logger import logger
+from fastapi import WebSocket
 
 
 class ConnectionManager:

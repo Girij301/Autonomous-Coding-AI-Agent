@@ -1,10 +1,9 @@
 from pathlib import Path
 
-from sqlalchemy.orm import Session
-
 from app.models.files import GeneratedFile
 from app.repositories.file_repository import FileRepository
 from app.services.storage_service import storage_service
+from sqlalchemy.orm import Session
 
 
 class FileSyncService:
@@ -16,7 +15,9 @@ class FileSyncService:
     def __init__(self, db: Session):
         self.repo = FileRepository(db)
 
-    def sync_execution_files(self, user_id: int, execution_id: int, workspace: Path) -> list[GeneratedFile]:
+    def sync_execution_files(
+        self, user_id: int, execution_id: int, workspace: Path
+    ) -> list[GeneratedFile]:
         synced: list[GeneratedFile] = []
 
         for path in workspace.rglob("*"):

@@ -107,7 +107,7 @@ class ExecutionEngine:
 
                 memory.reset_retry()
                 memory.reset_ai_fix_attempts()
-                
+
                 ai_debugging = False
 
                 while True:

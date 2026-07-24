@@ -11,6 +11,7 @@ from app.schemas.planner import PlanStep
 from app.schemas.validation import ValidationResult
 from app.tools.file_tool import FileTool
 
+
 class DebugManager:
     """
     Coordinates the complete debugging workflow.
@@ -63,18 +64,17 @@ class DebugManager:
         for item in file_tool.list_directory():
             if item["type"] == "file":
                 workspace_snapshot.append(
-                {
-                    "path": item["path"],
-                    "content": file_tool.read_file(item["path"]),
-                }
-            )
+                    {
+                        "path": item["path"],
+                        "content": file_tool.read_file(item["path"]),
+                    }
+                )
 
         suggestion = self.debug_agent.analyze(
             failure=failure,
             history=history,
             workspace_snapshot=workspace_snapshot,
         )
-        
 
         logger.info("Debug Suggestion | " f"Summary={suggestion.summary}")
 
@@ -84,7 +84,7 @@ class DebugManager:
             suggestion=suggestion,
             workspace=workspace,
             cwd=cwd,
-        )  
+        )
         if (
             not suggestion.files
             and not suggestion.commands

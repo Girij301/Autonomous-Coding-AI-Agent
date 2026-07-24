@@ -1,9 +1,10 @@
 from pathlib import Path
 
+from app.core.logger import logger
 from app.schemas.debug import DebugSuggestion
 from app.schemas.planner import PlanStep
 from app.tools.file_tool import FileTool
-from app.core.logger import logger
+
 
 class PatchApplier:
     """
@@ -50,6 +51,7 @@ class PatchApplier:
                     content=patch.content,
                 )
                 logger.info("Created %s", relative_path)
+
     def apply_command_patches(
         self,
         suggestion: DebugSuggestion,
@@ -71,10 +73,7 @@ class PatchApplier:
                     updated_parameters["command"] = patch.new
 
         # Remove invalid parameter for append_file
-        if (
-            step.action.value == "append_file"
-            and "goal" in updated_parameters
-        ):
+        if step.action.value == "append_file" and "goal" in updated_parameters:
             updated_parameters.pop("goal")
 
         return step.model_copy(

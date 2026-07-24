@@ -1,14 +1,10 @@
-from fastapi import APIRouter
-
+from app.core.database import get_db
 from app.core.logger import logger
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.services.gemini_service import GeminiService
 from app.services.memory import get_chat_history, save_message
-
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-
-from app.core.database import get_db
 
 router = APIRouter()
 

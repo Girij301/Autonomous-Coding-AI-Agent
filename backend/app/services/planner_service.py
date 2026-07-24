@@ -1,12 +1,11 @@
 import json
 
-from fastapi import HTTPException
-from google.genai.errors import APIError
-
 from app.core.logger import logger
 from app.prompts.planner_prompt import PLANNER_PROMPT
 from app.schemas.planner import PlannerResponse
 from app.services.gemini_service import GeminiService
+from fastapi import HTTPException
+from google.genai.errors import APIError
 
 
 class PlannerService:

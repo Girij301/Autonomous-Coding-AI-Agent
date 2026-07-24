@@ -1,8 +1,7 @@
 from datetime import datetime
 
-from pydantic import BaseModel
-
 from app.schemas.execution_status import ExecutionStatus
+from pydantic import BaseModel
 
 
 class StepResult(BaseModel):

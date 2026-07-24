@@ -280,7 +280,7 @@ export function InspectorPanel({
             </div>
 
             <code className="block break-all rounded-xl bg-black/30 border border-white/10 p-3 font-mono text-xs text-cyan-300">
-              {execution.workspace.split("/").pop()}
+              {execution.workspace}
             </code>
           </section>
 

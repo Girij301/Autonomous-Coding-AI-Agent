@@ -1,6 +1,5 @@
-from sqlalchemy.orm import Session
-
 from app.models.debug_record import DebugRecord
+from sqlalchemy.orm import Session
 
 
 class DebugRepository:

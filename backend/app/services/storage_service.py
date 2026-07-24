@@ -1,9 +1,8 @@
 import hashlib
 
 import boto3
-from botocore.client import Config
-
 from app.core.config import settings
+from botocore.client import Config
 
 
 class StorageService:

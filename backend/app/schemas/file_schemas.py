@@ -1,4 +1,5 @@
 from datetime import datetime
+
 from pydantic import BaseModel
 
 
@@ -35,6 +36,7 @@ class ListDirectoryRequest(BaseModel):
 
 class ExistsRequest(BaseModel):
     path: str
+
 
 class GeneratedFileOut(BaseModel):
     id: int

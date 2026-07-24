@@ -2,8 +2,6 @@ from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
-from sqlalchemy.orm import Session
-from app.services.file_sync_service import FileSyncService
 from app.execution.context import ExecutionContext
 from app.execution.engine import ExecutionEngine
 from app.monitoring.execution_metrics import execution_metrics
@@ -15,8 +13,9 @@ from app.repositories.validation_repository import ValidationRepository
 from app.schemas.execution import ExecutionResult
 from app.schemas.planner import PlanStep
 from app.services.execution_persistence_service import ExecutionPersistenceService
-
 from app.services.file_sync_service import FileSyncService
+from sqlalchemy.orm import Session
+
 
 class ExecutionService:
     """
@@ -101,7 +100,12 @@ class ExecutionService:
                     )
                 except Exception:
                     from app.core.logger import logger
+
                     logger.exception(
                         "File sync to storage failed | execution_id=%s",
-                        result_obj.execution.execution_id if result_obj.execution else None,
+                        (
+                            result_obj.execution.execution_id
+                            if result_obj.execution
+                            else None
+                        ),
                     )

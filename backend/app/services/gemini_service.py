@@ -1,12 +1,11 @@
 import time
 
 import httpx
+from app.core.config import settings
+from app.core.logger import logger
 from google import genai
 from google.genai.errors import ClientError, ServerError
 from google.genai.types import GenerateContentConfig
-
-from app.core.config import settings
-from app.core.logger import logger
 
 
 class GeminiQuotaError(Exception):
@@ -71,18 +70,14 @@ class GeminiService:
                 if exc.code == 429:
 
                     logger.error(
-                        "Gemini API quota exceeded. "
-                        "Skipping automatic retry."
+                        "Gemini API quota exceeded. " "Skipping automatic retry."
                     )
 
                     raise GeminiQuotaError(
-                        "Gemini API quota exceeded. "
-                        "Please try again later."
+                        "Gemini API quota exceeded. " "Please try again later."
                     ) from exc
 
-                logger.error(
-                    f"Gemini client error: {exc}"
-                )
+                logger.error(f"Gemini client error: {exc}")
 
                 raise
 
@@ -95,17 +90,12 @@ class GeminiService:
                 )
 
                 if retry_number == max_retries:
-                    logger.error(
-                        "Maximum Gemini retry attempts reached."
-                    )
+                    logger.error("Maximum Gemini retry attempts reached.")
                     raise
 
                 wait_time = 2**attempt
 
-                logger.info(
-                    f"Retrying Gemini request in "
-                    f"{wait_time} seconds..."
-                )
+                logger.info(f"Retrying Gemini request in " f"{wait_time} seconds...")
 
                 time.sleep(wait_time)
 
@@ -123,16 +113,11 @@ class GeminiService:
                 )
 
                 if retry_number == max_retries:
-                    logger.error(
-                        "Maximum Gemini network retry attempts reached."
-                    )
+                    logger.error("Maximum Gemini network retry attempts reached.")
                     raise
 
                 wait_time = 2**attempt
 
-                logger.info(
-                    f"Retrying Gemini request in "
-                    f"{wait_time} seconds..."
-                )
+                logger.info(f"Retrying Gemini request in " f"{wait_time} seconds...")
 
                 time.sleep(wait_time)

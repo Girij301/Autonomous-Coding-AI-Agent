@@ -1,6 +1,5 @@
-from sqlalchemy.orm import Session
-
 from app.models.files import GeneratedFile
+from sqlalchemy.orm import Session
 
 
 class FileRepository:
@@ -32,4 +31,8 @@ class FileRepository:
         )
 
     def get_by_storage_key(self, storage_key: str) -> GeneratedFile | None:
-        return self.db.query(GeneratedFile).filter(GeneratedFile.storage_key == storage_key).first()
+        return (
+            self.db.query(GeneratedFile)
+            .filter(GeneratedFile.storage_key == storage_key)
+            .first()
+        )
