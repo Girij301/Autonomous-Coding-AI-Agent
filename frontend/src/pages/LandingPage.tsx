@@ -6,12 +6,10 @@ import { MainLayout } from "@/layouts/MainLayout";
 import { DashboardPreview } from "@/components/dashboard";
 import { CallToAction } from "@/components/call-to-action";
 import { Footer } from "@/components/footer";
-import { GlobalBackground } from "@/components/background";
 
 export function LandingPage() {
   return (
     <MainLayout>
-      <GlobalBackground />
       <Navbar />
 
       <Hero />
@@ -19,8 +17,11 @@ export function LandingPage() {
       <Capabilities />
 
       <HowItWorks />
+
       <DashboardPreview />
+
       <CallToAction />
+      
       <Footer />
     </MainLayout>
   );

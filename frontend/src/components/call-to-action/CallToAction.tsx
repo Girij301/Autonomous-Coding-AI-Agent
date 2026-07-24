@@ -42,18 +42,6 @@ export function CallToAction() {
             </Button>
           </Link>
 
-          <a
-            href="https://github.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Button
-              size="lg"
-              variant="ghostGlass"
-            >
-              View GitHub
-            </Button>
-          </a>
         </div>
       </BlurReveal>
     </section>

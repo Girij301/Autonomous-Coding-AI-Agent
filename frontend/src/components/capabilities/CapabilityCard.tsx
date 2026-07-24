@@ -102,7 +102,7 @@ export function CapabilityCard({
             className="
               h-8
               w-8
-              text-cyan-300
+              text-amber-300
               transition-transform
               duration-500
               group-hover:scale-110

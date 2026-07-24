@@ -1,4 +1,4 @@
-import { BrainCircuit, Code2, Rocket, Wrench } from "lucide-react";
+import { BrainCircuit, Code2, ListChecks, Rocket, Wrench } from "lucide-react";
 
 import { FadeUp } from "@/components/animations";
 import { Heading } from "@/components/ui";
@@ -23,35 +23,44 @@ export function HowItWorks() {
           <TimelineStep
             number="01"
             icon={BrainCircuit}
-            title="Understand Your Goal"
-            description="Describe what you want to build in plain English. The AI analyzes requirements and creates a structured execution strategy."
+            title="Describe your goal"
+            description="Tell the AI engineer what you want to build in plain language"
           />
         </FadeUp>
 
         <FadeUp delay={200}>
           <TimelineStep
             number="02"
-            icon={Code2}
-            title="Generate & Execute"
-            description="The agent writes production-ready code, executes commands safely, and validates every implementation step."
+            icon={ListChecks}
+            title="AI generates a plan"
+            description="It breaks your goal into a structured execution plan, no manual task-splitting required."
           />
         </FadeUp>
 
         <FadeUp delay={300}>
           <TimelineStep
             number="03"
-            icon={Wrench}
-            title="Debug Automatically"
-            description="When something fails, the AI analyzes logs, diagnoses root causes, and applies intelligent fixes without manual intervention."
+            icon={Code2}
+            title="Execute the Code"
+            description="Every step executes in an isolated Docker container, so nothing touches your local environment unsafely"
           />
         </FadeUp>
 
         <FadeUp delay={400}>
           <TimelineStep
             number="04"
+            icon={Wrench}
+            title="Self-healing on failure"
+            description="If something breaks, the agent reads the logs, diagnoses the issue, and retries automatically."
+          />
+        </FadeUp>
+
+        <FadeUp delay={500}>
+          <TimelineStep
+            number="05"
             icon={Rocket}
-            title="Deliver Production Ready"
-            description="The project is validated, tested, and prepared for deployment with confidence."
+            title="Ship when it's validated"
+            description="Once tests pass, your project is ready To download"
           />
         </FadeUp>
       </div>

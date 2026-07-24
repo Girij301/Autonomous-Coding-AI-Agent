@@ -29,9 +29,6 @@ export function HeroActions({
           : "Get Started"}
       </HeroCTA>
 
-      <HeroCTA href="#">
-        Documentation
-      </HeroCTA>
     </div>
   );
 }

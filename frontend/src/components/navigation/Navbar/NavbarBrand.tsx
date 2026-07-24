@@ -1,4 +1,5 @@
 import { cn } from "@/lib";
+import logo from "@/assets/icons/logo.png";
 
 interface NavbarBrandProps {
   className?: string;
@@ -22,10 +23,18 @@ export function NavbarBrand({
           "bg-white/10",
           "border border-white/10",
           "backdrop-blur-xl",
-          "font-semibold text-white"
+          "p-1.5"
         )}
       >
-        AI
+        <img
+          src={logo}
+          alt="ACB AI"
+          className="h-full w-full object-contain"
+          style={{
+            filter:
+              "brightness(0) saturate(100%) invert(75%) sepia(53%) saturate(1000%) hue-rotate(160deg) drop-shadow(0 0 6px rgba(56,189,248,0.6))",
+          }}
+        />
       </div>
 
       <div className="flex flex-col leading-none">
