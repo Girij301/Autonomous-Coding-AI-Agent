@@ -1,4 +1,6 @@
-from fastapi import APIRouter
+import io
+import zipfile
+from fastapi import APIRouter, HTTPException
 
 from app.schemas.common import ToolResponse
 from app.schemas.file_schemas import (
@@ -19,6 +21,8 @@ from app.schemas.file_schemas import FileDownloadResponse, GeneratedFileOut
 from app.services.storage_service import storage_service
 from fastapi import Depends
 from sqlalchemy.orm import Session
+from fastapi.responses import StreamingResponse
+
 
 router = APIRouter(prefix="/files", tags=["File Tools"])
 
@@ -141,4 +145,29 @@ def download_generated_file(file_id: int, db: Session = Depends(get_db)):
         download_url=url,
         filename=file_record.filename,
         expires_in=3600,
+    )
+
+@router.get("/generated/{execution_id}/download-zip")
+def download_generated_files_zip(execution_id: int, db: Session = Depends(get_db)):
+    repo = FileRepository(db)
+    files = repo.list_by_execution(execution_id)
+
+    if not files:
+        raise HTTPException(status_code=404, detail="No generated files found for this execution.")
+
+    zip_buffer = io.BytesIO()
+
+    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+        for file_record in files:
+            data = storage_service.download(file_record.storage_key)
+            zip_file.writestr(file_record.filename, data)
+
+    zip_buffer.seek(0)
+
+    return StreamingResponse(
+        zip_buffer,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f"attachment; filename=execution_{execution_id}_files.zip"
+        },
     )

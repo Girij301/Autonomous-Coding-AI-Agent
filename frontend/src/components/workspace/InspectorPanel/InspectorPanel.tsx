@@ -6,9 +6,12 @@ import {
   Bug,
   ClipboardCheck,
   Hash,
+  Download,
 } from "lucide-react";
 
 import type { ExecutionSummary } from "@/services/execution";
+import { WorkspaceService } from "@/services/workspace";
+import { useState } from "react";
 
 interface InspectorPanelProps {
   execution: ExecutionSummary | null;
@@ -70,6 +73,20 @@ function MetricCard({
 export function InspectorPanel({
   execution,
 }: InspectorPanelProps) {
+  const [downloading, setDownloading] = useState(false);
+
+  const handleDownload = async () => {
+    if (!execution) return;
+
+    setDownloading(true);
+    try {
+      await WorkspaceService.downloadExecutionZip(execution.execution_id);
+    } catch (error) {
+      console.error("Failed to download files", error);
+    } finally {
+      setDownloading(false);
+    }
+  };
   return (
     <section className="glass flex h-full min-h-0 flex-col rounded-2xl p-5">
       <div className="mb-8 flex items-center justify-between">
@@ -238,13 +255,32 @@ export function InspectorPanel({
           </section>
 
           <section className="rounded-2xl border border-white/10 bg-gradient-to-b from-cyan-500/5 to-transparent p-5">
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
-              <FolderOpen className="h-4 w-4 text-cyan-400" />
-              Workspace
+            <div className="mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                <FolderOpen className="h-4 w-4 text-cyan-400" />
+                Workspace
+              </div>
+
+              <button
+                onClick={handleDownload}
+                disabled={downloading}
+                className="
+                  flex items-center gap-1.5
+                  rounded-lg border border-cyan-500/20
+                  bg-cyan-500/10 px-3 py-1.5
+                  text-xs font-medium text-cyan-300
+                  transition-all duration-200
+                  hover:bg-cyan-500/20
+                  disabled:opacity-50
+                "
+              >
+                <Download className="h-3.5 w-3.5" />
+                {downloading ? "Zipping..." : "Download"}
+              </button>
             </div>
 
             <code className="block break-all rounded-xl bg-black/30 border border-white/10 p-3 font-mono text-xs text-cyan-300">
-              {execution.workspace}
+              {execution.workspace.split("/").pop()}
             </code>
           </section>
 
@@ -260,8 +296,9 @@ export function InspectorPanel({
               ).toLocaleString()}
             </p>
           </section>
-        </div>
-      )}
-    </section>
+        </div >
+      )
+}
+    </section >
   );
 }
