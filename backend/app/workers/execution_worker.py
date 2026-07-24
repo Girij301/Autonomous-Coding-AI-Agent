@@ -15,7 +15,7 @@ class ExecutionWorker:
     """
 
     @staticmethod
-    def _run(request: ExecuteRequest) -> None:
+    def _run(request: ExecuteRequest, user_id: int) -> None:
         db = SessionLocal()
 
         try:
@@ -26,7 +26,7 @@ class ExecutionWorker:
 
             agent = AgentService(db=db)
 
-            agent.execute(request)
+            agent.execute(request, user_id=user_id)
 
             logger.info(
                 "Background execution finished | session=%s",
@@ -46,6 +46,7 @@ class ExecutionWorker:
     def start(
         cls,
         request: ExecuteRequest,
+        user_id: int, 
     ) -> Thread:
         """
         Spawn a daemon thread for execution.
@@ -58,7 +59,7 @@ class ExecutionWorker:
 
         thread = Thread(
             target=cls._run,
-            args=(request,),
+            args=(request, user_id),
             daemon=True,
             name=f"execution-{request.session_id}",
         )

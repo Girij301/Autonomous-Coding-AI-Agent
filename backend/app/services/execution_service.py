@@ -3,7 +3,7 @@ from time import perf_counter
 from uuid import uuid4
 
 from sqlalchemy.orm import Session
-
+from app.services.file_sync_service import FileSyncService
 from app.execution.context import ExecutionContext
 from app.execution.engine import ExecutionEngine
 from app.monitoring.execution_metrics import execution_metrics
@@ -16,6 +16,7 @@ from app.schemas.execution import ExecutionResult
 from app.schemas.planner import PlanStep
 from app.services.execution_persistence_service import ExecutionPersistenceService
 
+from app.services.file_sync_service import FileSyncService
 
 class ExecutionService:
     """
@@ -54,18 +55,10 @@ class ExecutionService:
         workspace: Path,
         session_id: str,
         plan_id: int,
+        user_id: int,
     ) -> ExecutionResult:
         """
         Execute an entire plan.
-
-        Args:
-            plan: Planner output.
-            workspace: Workspace directory.
-            session_id: Current execution session.
-            plan_id: Database identifier for the plan.
-
-        Returns:
-            ExecutionResult
         """
 
         execution_workspace = workspace / f"execution_{plan_id}_{uuid4().hex[:8]}"
@@ -96,3 +89,19 @@ class ExecutionService:
                 success=locals().get("result", None) is not None and result.success,
                 duration=duration,
             )
+
+            result_obj = locals().get("result", None)
+            if result_obj is not None and result_obj.execution is not None:
+                try:
+                    sync_db = self.engine.persistence_service.execution_repository.db
+                    FileSyncService(sync_db).sync_execution_files(
+                        user_id=user_id,
+                        execution_id=result_obj.execution.execution_id,
+                        workspace=execution_workspace,
+                    )
+                except Exception:
+                    from app.core.logger import logger
+                    logger.exception(
+                        "File sync to storage failed | execution_id=%s",
+                        result_obj.execution.execution_id if result_obj.execution else None,
+                    )

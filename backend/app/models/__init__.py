@@ -6,6 +6,7 @@ from .plan import Plan
 from .retry_record import RetryRecord
 from .user import User
 from .validation_record import ValidationRecord
+from .files import GeneratedFile
 
 __all__ = [
     "DebugRecord",
@@ -16,4 +17,5 @@ __all__ = [
     "RetryRecord",
     "ValidationRecord",
     "User",
+    "GeneratedFile"
 ]

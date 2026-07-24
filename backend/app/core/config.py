@@ -30,6 +30,15 @@ class Settings(BaseSettings):
     DATABASE_URL_MIGRATIONS: str | None = None
 
     # =========================
+    # Storage (Backblaze B2 — S3-compatible)
+    # =========================
+    STORAGE_ENDPOINT_URL: str
+    STORAGE_ACCESS_KEY: str
+    STORAGE_SECRET_KEY: str
+    STORAGE_BUCKET_NAME: str
+    STORAGE_REGION: str = "us-east-005"
+
+    # =========================
     # Workspace
     # =========================
     WORKSPACE_DIR: Path 

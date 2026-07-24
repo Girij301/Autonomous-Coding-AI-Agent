@@ -13,6 +13,13 @@ from app.schemas.file_schemas import (
 )
 from app.services.file_service import FileService
 
+from app.core.database import get_db
+from app.repositories.file_repository import FileRepository
+from app.schemas.file_schemas import FileDownloadResponse, GeneratedFileOut
+from app.services.storage_service import storage_service
+from fastapi import Depends
+from sqlalchemy.orm import Session
+
 router = APIRouter(prefix="/files", tags=["File Tools"])
 
 service = FileService()
@@ -111,4 +118,27 @@ def exists(request: ExistsRequest):
         success=True,
         message="Path check completed.",
         data={"exists": service.exists(request.path)},
+    )
+
+
+@router.get("/generated/{execution_id}", response_model=list[GeneratedFileOut])
+def list_generated_files(execution_id: int, db: Session = Depends(get_db)):
+    repo = FileRepository(db)
+    return repo.list_by_execution(execution_id)
+
+
+@router.get("/generated/download/{file_id}", response_model=FileDownloadResponse)
+def download_generated_file(file_id: int, db: Session = Depends(get_db)):
+    repo = FileRepository(db)
+    file_record = repo.get_by_id(file_id)
+
+    if not file_record:
+        raise FileNotFoundError(f"File with id {file_id} not found.")
+
+    url = storage_service.generate_presigned_url(file_record.storage_key, expires_in=3600)
+
+    return FileDownloadResponse(
+        download_url=url,
+        filename=file_record.filename,
+        expires_in=3600,
     )

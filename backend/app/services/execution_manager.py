@@ -30,6 +30,7 @@ class ExecutionManager:
     def start(
         self,
         request: ExecuteRequest,
+        user_id: int,
     ) -> bool:
         """
         Start a background execution.
@@ -52,8 +53,8 @@ class ExecutionManager:
                     request.session_id,
                 )
                 return False
-
-            thread = ExecutionWorker.start(request)
+            
+            thread = ExecutionWorker.start(request, user_id=user_id)
 
             self._threads[request.session_id] = thread
 

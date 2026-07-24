@@ -2,6 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.auth.dependencies import get_current_user
+from app.models.user import User
 from app.schemas.execute import ExecuteRequest
 from app.services.execution_manager import execution_manager
 
@@ -15,6 +17,7 @@ router = APIRouter()
 def execute(
     request: ExecuteRequest,
     db: Session = Depends(get_db),  # kept for future compatibility
+    current_user: User = Depends(get_current_user),
 ):
     """
     Start an execution in the background.
@@ -22,8 +25,7 @@ def execute(
     Returns immediately while the agent continues
     planning and executing asynchronously.
     """
-
-    started = execution_manager.start(request)
+    started = execution_manager.start(request, user_id=current_user.id)
 
     if not started:
         raise HTTPException(

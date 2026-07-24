@@ -8,28 +8,6 @@ from app.services.planner_service import PlannerService
 
 
 class AgentService:
-    """
-    High-level orchestration service for the AI agent.
-
-    Flow:
-
-        User Request
-             │
-             ▼
-      PlannerService
-             │
-             ▼
-     ExecutionService
-             │
-             ▼
-      ExecutionEngine
-             │
-             ▼
-    ExecutionPersistenceService
-             │
-             ▼
-        Repository Layer
-    """
 
     def __init__(
         self,
@@ -45,10 +23,8 @@ class AgentService:
     def execute(
         self,
         request: ExecuteRequest,
+        user_id: int,
     ) -> ExecutionResult:
-        """
-        Generate a plan and execute it.
-        """
 
         planner_response = self.planner_service.create_plan(
             request.task,
@@ -59,4 +35,5 @@ class AgentService:
             workspace=settings.WORKSPACE_DIR,
             session_id=request.session_id,
             plan_id=1,
+            user_id=user_id,
         )
