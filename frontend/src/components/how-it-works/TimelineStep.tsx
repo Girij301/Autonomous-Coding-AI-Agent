@@ -27,7 +27,7 @@ export function TimelineStep({
           bottom-0
           w-px
           bg-linear-to-b
-          from-cyan-500/40
+          from-violet-500/40
           to-transparent
           last:hidden
         "
@@ -51,7 +51,7 @@ export function TimelineStep({
           bg-neutral-950
           text-sm
           font-semibold
-          text-cyan-300
+          text-violet-300
           shadow-lg
           shadow-cyan-500/10
         "
@@ -83,7 +83,7 @@ export function TimelineStep({
               justify-center
               rounded-2xl
               bg-cyan-500/10
-              text-cyan-300
+              text-violet-300
               transition-all
               duration-500
               group-hover:scale-110

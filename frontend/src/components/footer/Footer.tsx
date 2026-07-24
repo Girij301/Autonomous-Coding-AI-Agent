@@ -19,7 +19,7 @@ export function Footer() {
         "
       >
         <p>
-          © 2026 Coding Agent. All rights reserved. Girij
+          © 2026 ACB Ai. All rights reserved~Girij
         </p>
 
         <div className="flex items-center gap-6">

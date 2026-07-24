@@ -3,8 +3,9 @@ import {
   PanelRight,
   PanelBottom,
   Wifi,
-  Sparkles,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { UserButton } from "@clerk/clerk-react";
 
 import { useExecution } from "@/hooks";
 import { useWorkspaceStore } from "@/store";
@@ -51,6 +52,7 @@ function HeaderButton({
 
 export function WorkspaceHeader() {
   const { connected } = useExecution();
+  const navigate = useNavigate();
 
   const {
     layout,
@@ -62,31 +64,24 @@ export function WorkspaceHeader() {
   return (
     <header className={workspaceHeaderVariants()}>
       {/* Left */}
-
       <div className="flex items-center gap-6">
-        <div>
+        <button
+          onClick={() => navigate("/")}
+          className="text-left transition-opacity hover:opacity-80"
+        >
           <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-cyan-400" />
-
-            <h1 className="text-lg font-semibold text-white">
-              ACB AI
-            </h1>
+            <h1 className="text-lg font-semibold text-white">ACB AI</h1>
           </div>
-
           <p className="text-xs text-white/45">
             Autonomous Development Workspace
           </p>
-        </div>
+        </button>
 
         <div className="h-8 w-px bg-white/10" />
 
         <div className="flex items-center gap-2">
           <HeaderButton
-            title={
-              layout.sidebarCollapsed
-                ? "Show Sidebar"
-                : "Hide Sidebar"
-            }
+            title={layout.sidebarCollapsed ? "Show Sidebar" : "Hide Sidebar"}
             active={!layout.sidebarCollapsed}
             onClick={toggleSidebar}
           >
@@ -107,9 +102,7 @@ export function WorkspaceHeader() {
 
           <HeaderButton
             title={
-              layout.inspectorCollapsed
-                ? "Show Inspector"
-                : "Hide Inspector"
+              layout.inspectorCollapsed ? "Show Inspector" : "Hide Inspector"
             }
             active={!layout.inspectorCollapsed}
             onClick={toggleInspector}
@@ -120,7 +113,6 @@ export function WorkspaceHeader() {
       </div>
 
       {/* Right */}
-
       <div className="flex items-center gap-4">
         <div
           className={`
@@ -142,22 +134,27 @@ export function WorkspaceHeader() {
           `}
         >
           <div
-            className={`
-              h-2
-              w-2
-              rounded-full
-              ${
-                connected
-                  ? "bg-emerald-400"
-                  : "bg-amber-400"
-              }
-            `}
+            className={`h-2 w-2 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`}
           />
-
           <Wifi className="h-3.5 w-3.5" />
-
           {connected ? "Connected" : "Idle"}
         </div>
+
+        <div className="h-8 w-px bg-white/10" />
+
+        <UserButton
+          afterSignOutUrl="/"
+          appearance={{
+            elements: {
+              avatarBox: "h-9 w-9",
+              userButtonPopoverCard:
+                "bg-neutral-950 border border-white/10 shadow-2xl",
+              userButtonPopoverActionButtonText: "text-white/80",
+              userButtonPopoverActionButton: "hover:bg-white/5",
+              userButtonPopoverFooter: "hidden",
+            },
+          }}
+        />
       </div>
     </header>
   );

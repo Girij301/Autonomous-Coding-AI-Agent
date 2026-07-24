@@ -3,8 +3,6 @@ import { cn } from "@/lib";
 
 import { heroContentVariants } from "./heroVariants";
 
-import { GradientText } from "@/components/animations/GradientText";
-
 interface HeroContentProps {
   className?: string;
 }
@@ -29,10 +27,9 @@ export function HeroContent({ className }: HeroContentProps) {
         "
       >
         Build, Debug & Deploy
+        with an
         <br />
-        with an Autonomous
-        <br />
-        <GradientText>AI Coding Agent</GradientText>
+        AI Coding Agent
       </Heading>
 
       <Text

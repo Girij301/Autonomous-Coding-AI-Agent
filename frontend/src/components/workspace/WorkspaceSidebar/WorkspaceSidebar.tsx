@@ -88,19 +88,24 @@ export function WorkspaceSidebar() {
   } = useWorkspaceStore();
 
   return (
-    <aside className={workspaceSidebarVariants()}>
+    <aside
+      className={`
+        ${workspaceSidebarVariants()}
+        flex
+        h-full
+        min-h-0
+        flex-col
+      `}
+    >
       {/* Header */}
-
-      <div className="mb-8">
+      <div className="mb-8 shrink-0">
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
-
               <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
                 Workspace Navigation
               </h2>
             </div>
-
           </div>
 
           <button
@@ -126,9 +131,8 @@ export function WorkspaceSidebar() {
         <div className="mt-5 border-b border-white/10" />
       </div>
 
-      {/* Navigation */}
-
-      <div className="space-y-3">
+      {/* Navigation — scrollable */}
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
         <SidebarButton
           active={layout.selectedView === "chat"}
           icon={<MessageSquare className="h-4 w-4" />}
@@ -183,8 +187,7 @@ export function WorkspaceSidebar() {
       </div>
 
       {/* Footer */}
-
-      <div className="mt-auto rounded-2xl border border-white/10 bg-black/20 p-4">
+      <div className="mt-4 shrink-0 rounded-2xl border border-white/10 bg-black/20 p-4">
         <div className="flex items-center gap-2">
           <div className="h-2 w-2 rounded-full bg-emerald-400" />
 
@@ -194,9 +197,9 @@ export function WorkspaceSidebar() {
         </div>
 
         <p className="mt-3 text-xs leading-6 text-white/45">
-          Monaco Editor, Terminal and
+          Editor, Terminal and
           History will become available in upcoming
-          milestones.
+          Increments
         </p>
       </div>
     </aside>
