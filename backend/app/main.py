@@ -10,7 +10,6 @@ from app.api.health import router as health_router
 from app.api.me import router as me_router
 from app.api.metrics import router as metrics_router
 from app.api.planner import router as planner_router
-from app.api.terminal import router as terminal_router
 from app.api.websocket import router as websocket_router
 from app.core import event_loop as event_loop_module
 from app.core import event_loop as loop_holder
@@ -74,17 +73,17 @@ async def debug_exception_handler(request, exc):
 # CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.ALLOWED_ORIGINS.split(","),
+    allow_origins=settings.ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"], 
 )
 
 # Routes
 app.include_router(chat_router)
 app.include_router(planner_router)
 app.include_router(file_router)
-app.include_router(terminal_router)
 app.include_router(execute_router)
 app.include_router(execution_history_router)
 app.include_router(health_router)

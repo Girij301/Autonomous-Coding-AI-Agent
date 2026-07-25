@@ -33,21 +33,23 @@ class ExecutionHistoryService:
         self.retry_repository = retry_repository
         self.debug_repository = debug_repository
 
-    def list_executions(self) -> list[Execution]:
+    def list_executions(self, user_id: int) -> list[Execution]:
         """
-        Return all executions ordered from newest
-        to oldest.
+        Return all executions owned by the given user,
+        ordered from newest to oldest.
         """
-        return self.execution_repository.list()
+        return self.execution_repository.list_by_user(user_id)
 
     def get_execution(
         self,
         execution_id: int,
+        user_id: int,
     ) -> Execution | None:
         """
-        Return a single execution by its id.
+        Return a single execution by its id, only if
+        it belongs to the given user.
         """
-        return self.execution_repository.get_by_id(execution_id)
+        return self.execution_repository.get_by_id_for_user(execution_id, user_id)
 
     def get_execution_steps(
         self,
@@ -57,6 +59,11 @@ class ExecutionHistoryService:
         Return all execution steps for an execution.
         """
         return self.execution_step_repository.list_by_execution(execution_id)
+
+    def get_execution_by_session(
+        self, session_id: str, user_id: int
+    ) -> Execution | None:
+        return self.execution_repository.get_by_session_id_for_user(session_id, user_id)
 
     def get_validation_records(
         self,

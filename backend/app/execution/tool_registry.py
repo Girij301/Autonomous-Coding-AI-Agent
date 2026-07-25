@@ -3,6 +3,7 @@ from app.execution.handlers.write_file_handler import WriteFileHandler
 from app.schemas.planner import ActionType, PlanStep
 from app.services.docker_terminal_service import DockerTerminalService
 from app.tools.file_tool import FileTool
+from app.tools.browser_tool import BrowserTool
 
 
 class ToolRegistry:
@@ -23,8 +24,8 @@ class ToolRegistry:
         )
 
         self.write_file_handler = WriteFileHandler(self.file_tool)
-
-        self.terminal_service = terminal_service or DockerTerminalService()
+        self.terminal_service = terminal_service or DockerTerminalService()  # moved up
+        self.browser_tool = BrowserTool(self.terminal_service)
 
     def get_handler(
         self,
@@ -65,6 +66,37 @@ class ToolRegistry:
                 lambda: self.terminal_service.execute_command(
                     context=self.context,
                     **step.parameters,
+                )
+            ),
+            ActionType.BROWSE_PAGE: (
+                lambda: self.browser_tool.browse(
+                    context=self.context,
+                    url=step.parameters["url"],
+                    action=step.parameters.get("action", "screenshot"),
+                    selector=step.parameters.get("selector"),
+                )
+            ),
+            ActionType.BROWSER_CLICK: (
+                lambda: self.browser_tool.click(
+                    context=self.context,
+                    url=step.parameters["url"],
+                    selector=step.parameters["selector"],
+                )
+            ),
+            ActionType.BROWSER_FILL: (
+                lambda: self.browser_tool.fill_form(
+                    context=self.context,
+                    url=step.parameters["url"],
+                    fields=step.parameters["fields"],
+                    submit_selector=step.parameters.get("submit_selector"),
+                )
+            ),
+            ActionType.BROWSER_CHECK_STATUS: (
+                lambda: self.browser_tool.check_status(
+                    context=self.context,
+                    url=step.parameters["url"],
+                    max_attempts=step.parameters.get("max_attempts", 5),
+                    delay=step.parameters.get("delay", 1),
                 )
             ),
         }

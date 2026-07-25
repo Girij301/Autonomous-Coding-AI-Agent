@@ -27,6 +27,7 @@ from docker.errors import APIError, DockerException, ImageNotFound, NotFound
 from docker.models.containers import Container
 from docker.models.images import Image
 
+import concurrent.futures
 
 class DockerManager:
     """
@@ -281,10 +282,15 @@ class DockerManager:
         container_id: str,
         command: str,
         cwd: str | None = None,
+        timeout: int = 60,
     ) -> ExecResult:
         """
         Execute a command inside
         an already-running container.
+
+        Times out after `timeout` seconds to prevent
+        a blocking/foreground command from hanging
+        the entire execution indefinitely.
         """
 
         container = self.get_container(container_id)
@@ -294,7 +300,6 @@ class DockerManager:
 
         start = perf_counter()
 
-        # Resolve working directory inside the container.
         workdir = None
 
         if cwd:
@@ -307,22 +312,47 @@ class DockerManager:
         )
 
         logger.info(
-            "Executing inside container %s (cwd=%s): %s",
+            "Executing inside container %s (cwd=%s, timeout=%ss): %s",
             container.id,
             workdir or "/workspace",
+            timeout,
             command,
         )
 
-        exec_result = container.exec_run(
-            [
-                "sh",
-                "-c",
-                command,
-            ],
-            stdout=True,
-            stderr=True,
-            workdir=workdir,
-        )
+        def _run():
+            return container.exec_run(
+                [
+                    "sh",
+                    "-c",
+                    command,
+                ],
+                stdout=True,
+                stderr=True,
+                workdir=workdir,
+            )
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(_run)
+
+            try:
+                exec_result = future.result(timeout=timeout)
+
+            except concurrent.futures.TimeoutError:
+                elapsed = perf_counter() - start
+
+                logger.error(
+                    "Command timed out after %ss inside container %s: %s",
+                    timeout,
+                    container.id,
+                    command,
+                )
+
+                return ExecResult(
+                    exit_code=-1,
+                    stdout="",
+                    stderr=f"Command timed out after {timeout} seconds.",
+                    execution_time=elapsed,
+                )
 
         elapsed = perf_counter() - start
 

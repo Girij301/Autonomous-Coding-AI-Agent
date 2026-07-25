@@ -2,7 +2,6 @@ import {
   LoaderCircle,
   Play,
   Route,
-  Sparkles,
 } from "lucide-react";
 
 import { useExecution } from "@/hooks";
@@ -99,8 +98,6 @@ export function PlannerPanel({
               <h2 className="text-lg font-semibold text-white">
                 Execution Plan
               </h2>
-
-              <Sparkles className="h-4 w-4 text-cyan-400" />
             </div>
 
             <p className="mt-1 text-sm text-white/45">

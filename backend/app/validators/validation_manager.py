@@ -92,3 +92,12 @@ class ValidationManager:
         """
 
         self.validators.clear()
+
+    def _register_default_validators(self) -> None:
+        """
+        Register validators defined in the application
+        configuration.
+        """
+
+        for command, file_glob in settings.DEFAULT_VALIDATORS:
+            self.add_validator(TerminalValidator(command, file_glob=file_glob))

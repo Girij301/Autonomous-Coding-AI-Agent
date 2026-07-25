@@ -13,6 +13,10 @@ class ActionType(str, Enum):
     READ_FILE = "read_file"
     LIST_DIRECTORY = "list_directory"
     RUN_TERMINAL = "run_terminal"
+    BROWSE_PAGE = "browse_page"
+    BROWSER_CLICK = "browser_click"
+    BROWSER_FILL = "browser_fill"
+    BROWSER_CHECK_STATUS = "browser_check_status"
 
 
 class PlannerRequest(BaseModel):

@@ -13,7 +13,8 @@ from app.schemas.execution import ExecutionResult, ExecutionStatus
 from app.schemas.execution_memory import ExecutionMemory
 from app.schemas.planner import PlanStep
 from app.services.execution_persistence_service import ExecutionPersistenceService
-
+from app.schemas.planner import ActionType
+from app.services.file_sync_service import FileSyncService
 
 class ExecutionEngine:
     """
@@ -59,6 +60,28 @@ class ExecutionEngine:
             execution=execution_summary,
         )
 
+    def _sync_files(self, context: ExecutionContext) -> None:
+        """
+        Upload generated files to storage before reporting
+        the execution as finished, so downloads are available
+        immediately when the frontend is notified.
+        """
+        if self.persistence_service is None or context.execution is None:
+            return
+
+        try:
+            sync_db = self.persistence_service.execution_repository.db
+            FileSyncService(sync_db).sync_execution_files(
+                user_id=context.user_id,
+                execution_id=context.execution.id,
+                workspace=context.workspace,
+            )
+        except Exception:
+            logger.exception(
+                "File sync to storage failed | execution_id=%s",
+                context.execution.id,
+            )
+
     def execute(
         self,
         plan: list[PlanStep],
@@ -87,7 +110,6 @@ class ExecutionEngine:
 
         container.create()
         container.start()
-
         context.container = container
 
         try:
@@ -97,11 +119,53 @@ class ExecutionEngine:
                     session_id=context.session_id,
                     plan_id=context.plan_id,
                     total_steps=len(plan),
+                    user_id=context.user_id,
+                    task=context.task,
+                    workspace_path=context.workspace.name,
                 )
             self.events.execution_started(
                 context=context,
                 total_steps=len(plan),
             )
+
+            needs_browser = any(step.action == ActionType.BROWSE_PAGE for step in plan)
+            
+            if needs_browser:
+                logger.info("Plan requires browser automation. Installing Playwright...")
+            
+                install_result = container.execute(
+                    "pip install playwright && playwright install --with-deps chromium",
+                    cwd=None,
+                    timeout=220,
+                )
+            
+                if install_result.exit_code != 0:
+                    logger.error(
+                        "Failed to install Playwright in sandbox: %s",
+                        install_result.stderr,
+                    )
+            
+                    if self.persistence_service is not None and context.execution is not None:
+                        self.persistence_service.complete_execution(
+                            execution=context.execution,
+                            success=False,
+                    )
+
+                    self._sync_files(context)
+
+                    self.events.execution_finished(
+                        context=context,
+                        success=False,
+                        execution=None,
+                    )
+            
+                    return self._build_result(
+                        success=False,
+                        memory=memory,
+                        context=context,
+                    )
+            
+                logger.info("Playwright installed successfully.")
 
             for step in plan:
 
@@ -242,6 +306,8 @@ class ExecutionEngine:
                             context=context,
                         ).execution
 
+                        self._sync_files(context)
+
                         self.events.execution_finished(
                             context=context,
                             success=False,
@@ -344,6 +410,8 @@ class ExecutionEngine:
                     context=context,
                 ).execution
 
+                self._sync_files(context)
+
                 self.events.execution_finished(
                     context=context,
                     success=False,
@@ -370,6 +438,8 @@ class ExecutionEngine:
                 memory=memory,
                 context=context,
             ).execution
+
+            self._sync_files(context)
 
             self.events.execution_finished(
                 context=context,
@@ -398,6 +468,8 @@ class ExecutionEngine:
                         memory=memory,
                         context=context,
                     ).execution
+
+                self._sync_files(context)
 
                 self.events.execution_finished(
                     context=context,

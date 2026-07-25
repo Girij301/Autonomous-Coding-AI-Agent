@@ -70,6 +70,17 @@ function MetricCard({
   );
 }
 
+function formatDuration(ms: number): string {
+  if (ms < 1000) return `${ms} ms`;
+
+  const totalSeconds = Math.round(ms / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
+  if (minutes === 0) return `${seconds}s`;
+  return `${minutes}m ${seconds}s`;
+}
+
 export function InspectorPanel({
   execution,
 }: InspectorPanelProps) {
@@ -209,7 +220,7 @@ export function InspectorPanel({
 
             <MetricCard
               label="Duration"
-              value={`${execution.duration_ms} ms`}
+              value={formatDuration(execution.duration_ms)}
             />
           </section>
 
@@ -298,7 +309,7 @@ export function InspectorPanel({
           </section>
         </div >
       )
-}
+      }
     </section >
   );
 }

@@ -118,6 +118,7 @@ class ExecutionContainer:
         self,
         command: str,
         cwd: str | None = None,
+        timeout: int = 60,
     ) -> ExecResult:
         """
         Execute a command inside the running container.
@@ -127,4 +128,5 @@ class ExecutionContainer:
             container_id=self.id,
             command=command,
             cwd=cwd,
+            timeout=timeout,
         )

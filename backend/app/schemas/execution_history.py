@@ -8,6 +8,7 @@ class ExecutionHistoryResponse(BaseModel):
     id: int
     session_id: str
     plan_id: int
+    display_name: str | None
 
     status: str
 

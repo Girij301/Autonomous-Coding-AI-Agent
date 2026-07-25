@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from app.core.database import Base
-from sqlalchemy import Column, DateTime, Integer, String
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 
 
@@ -9,6 +9,13 @@ class Execution(Base):
     __tablename__ = "executions"
 
     id = Column(Integer, primary_key=True, index=True)
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        index=True,
+        nullable=False,
+    )
 
     session_id = Column(
         String,
@@ -20,6 +27,16 @@ class Execution(Base):
         Integer,
         index=True,
         nullable=False,
+    )
+
+    display_name = Column(
+        String,
+        nullable=True,
+    )
+
+    workspace_path = Column(
+        String,
+        nullable=True,
     )
 
     status = Column(

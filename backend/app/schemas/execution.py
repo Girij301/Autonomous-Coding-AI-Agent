@@ -16,6 +16,7 @@ class ExecutionSummary(BaseModel):
     execution_id: int
     session_id: str
     plan_id: int
+    display_name: str | None = None
     status: str
     workspace: str
     total_steps: int

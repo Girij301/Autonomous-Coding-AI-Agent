@@ -58,3 +58,22 @@ export interface ExecutionEvent {
   message: string;
   payload: Record<string, unknown> | null;
 }
+
+export interface ExecutionHistoryItem {
+  id: number;
+  session_id: string;
+  plan_id: number;
+  display_name: string | null;
+  status: string;
+  started_at: string;
+  completed_at: string | null;
+  duration_ms: number;
+  total_steps: number;
+  successful_steps: number;
+  failed_steps: number;
+  retry_count: number;
+  debug_count: number;
+  validation_count: number;
+  created_at: string;
+  updated_at: string;
+}

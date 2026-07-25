@@ -6,7 +6,7 @@ import {
   type ExecutionEvent,
 } from "@/services/execution";
 
-import { useExecutionStore,  useWorkspaceStore, } from "@/store";
+import { useExecutionStore, useWorkspaceStore } from "@/store";
 
 export function useExecution() {
   const websocketRef = useRef<ExecutionWebSocketService | null>(null);
@@ -64,6 +64,53 @@ export function useExecution() {
       () => {
         setConnected(false);
         setError("WebSocket connection failed.");
+      },
+
+      // NEW: called when reconnect attempts are exhausted
+      async () => {
+        try {
+          const result = await ExecutionService.getBySession(sessionId);
+
+          if (result.status === "SUCCESS" || result.status === "FAILED") {
+            const fallbackEvent: ExecutionEvent = {
+              type: "execution_finished",
+              timestamp: result.completed_at ?? new Date().toISOString(),
+              session_id: result.session_id,
+              step_number: null,
+              execution_id: result.id,
+              message: "Execution completed.",
+              payload: {
+                success: result.status === "SUCCESS",
+                execution: {
+                  execution_id: result.id,
+                  session_id: result.session_id,
+                  plan_id: result.plan_id,
+                  status: result.status,
+                  workspace: "",
+                  total_steps: result.total_steps,
+                  successful_steps: result.successful_steps,
+                  failed_steps: result.failed_steps,
+                  retry_count: result.retry_count,
+                  debug_count: result.debug_count,
+                  validation_count: result.validation_count,
+                  duration_ms: result.duration_ms,
+                  started_at: result.started_at,
+                  completed_at: result.completed_at,
+                },
+              },
+            };
+
+            dispatch(fallbackEvent);
+            refreshExplorer();
+          } else {
+            setError("Lost connection to the execution. Please refresh.");
+          }
+        } catch {
+          setError("Lost connection to the execution. Please refresh.");
+        } finally {
+          websocketRef.current = null;
+          setConnected(false);
+        }
       },
     );
 

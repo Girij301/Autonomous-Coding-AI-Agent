@@ -15,7 +15,7 @@ from app.schemas.planner import PlanStep
 from app.services.execution_persistence_service import ExecutionPersistenceService
 from app.services.file_sync_service import FileSyncService
 from sqlalchemy.orm import Session
-
+from app.utils.path_utils import slugify_task
 
 class ExecutionService:
     """
@@ -55,18 +55,22 @@ class ExecutionService:
         session_id: str,
         plan_id: int,
         user_id: int,
+        task: str,
     ) -> ExecutionResult:
         """
         Execute an entire plan.
         """
 
-        execution_workspace = workspace / f"execution_{plan_id}_{uuid4().hex[:8]}"
+        slug = slugify_task(task)
+        execution_workspace = workspace / f"{slug}_{uuid4().hex[:8]}"
         execution_workspace.mkdir(parents=True, exist_ok=True)
 
         context = ExecutionContext(
             workspace=execution_workspace,
             session_id=session_id,
             plan_id=plan_id,
+            user_id=user_id,
+            task=task,
         )
 
         execution_metrics.execution_started()
@@ -88,24 +92,3 @@ class ExecutionService:
                 success=locals().get("result", None) is not None and result.success,
                 duration=duration,
             )
-
-            result_obj = locals().get("result", None)
-            if result_obj is not None and result_obj.execution is not None:
-                try:
-                    sync_db = self.engine.persistence_service.execution_repository.db
-                    FileSyncService(sync_db).sync_execution_files(
-                        user_id=user_id,
-                        execution_id=result_obj.execution.execution_id,
-                        workspace=execution_workspace,
-                    )
-                except Exception:
-                    from app.core.logger import logger
-
-                    logger.exception(
-                        "File sync to storage failed | execution_id=%s",
-                        (
-                            result_obj.execution.execution_id
-                            if result_obj.execution
-                            else None
-                        ),
-                    )

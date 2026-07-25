@@ -75,9 +75,9 @@ class Settings(BaseSettings):
     # Validation
     # =========================
     ENABLE_VALIDATION: bool = True
-    DEFAULT_VALIDATORS: tuple[str, ...] = (
-        "python -m compileall .",
-        "ruff check .",
+    DEFAULT_VALIDATORS: tuple[tuple[str, str | None], ...] = (
+        ("python -m compileall .", "*.py"),
+        ("ruff check .", "*.py"),
     )
 
     # =========================

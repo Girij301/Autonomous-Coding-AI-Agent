@@ -13,7 +13,7 @@ from app.repositories.retry_repository import RetryRepository
 from app.repositories.validation_repository import ValidationRepository
 from app.schemas.execution import ExecutionStatus, ExecutionSummary
 from app.schemas.execution_status import StepExecutionStatus, StepStatus
-
+from app.utils.path_utils import slugify_task
 
 class ExecutionPersistenceService:
     """
@@ -44,6 +44,7 @@ class ExecutionPersistenceService:
             execution_id=execution.id,
             session_id=execution.session_id,
             plan_id=execution.plan_id,
+            display_name=execution.display_name,
             status=execution.status,
             workspace=workspace,
             total_steps=execution.total_steps,
@@ -62,10 +63,16 @@ class ExecutionPersistenceService:
         session_id: str,
         plan_id: int,
         total_steps: int,
+        user_id: int,
+        task: str,
+        workspace_path: str,
     ) -> Execution:
         execution = Execution(
             session_id=session_id,
             plan_id=plan_id,
+            user_id=user_id,
+            display_name=slugify_task(task),
+            workspace_path=workspace_path,
             status=ExecutionStatus.RUNNING.value,
             started_at=datetime.utcnow(),
             total_steps=total_steps,

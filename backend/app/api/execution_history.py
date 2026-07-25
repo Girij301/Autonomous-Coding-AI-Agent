@@ -1,4 +1,6 @@
+from app.auth.dependencies import get_current_user
 from app.dependencies import get_execution_history_service
+from app.models.user import User
 from app.schemas.execution_history import (
     DebugRecordResponse,
     ExecutionHistoryResponse,
@@ -18,14 +20,15 @@ router = APIRouter()
     tags=["Execution History"],
 )
 def list_executions(
+    current_user: User = Depends(get_current_user),
     history_service: ExecutionHistoryService = Depends(
         get_execution_history_service,
     ),
 ):
     """
-    Return all executions.
+    Return all executions belonging to the current user.
     """
-    return history_service.list_executions()
+    return history_service.list_executions(user_id=current_user.id)
 
 
 @router.get(
@@ -35,15 +38,16 @@ def list_executions(
 )
 def get_execution(
     execution_id: int,
+    current_user: User = Depends(get_current_user),
     history_service: ExecutionHistoryService = Depends(
         get_execution_history_service,
     ),
 ):
     """
-    Return a single execution.
+    Return a single execution, if owned by the current user.
     """
 
-    execution = history_service.get_execution(execution_id)
+    execution = history_service.get_execution(execution_id, user_id=current_user.id)
 
     if execution is None:
         raise HTTPException(
@@ -61,6 +65,7 @@ def get_execution(
 )
 def get_execution_steps(
     execution_id: int,
+    current_user: User = Depends(get_current_user),
     history_service: ExecutionHistoryService = Depends(
         get_execution_history_service,
     ),
@@ -69,7 +74,7 @@ def get_execution_steps(
     Return execution steps.
     """
 
-    execution = history_service.get_execution(execution_id)
+    execution = history_service.get_execution(execution_id, user_id=current_user.id)
 
     if execution is None:
         raise HTTPException(
@@ -87,6 +92,7 @@ def get_execution_steps(
 )
 def get_validation_records(
     execution_id: int,
+    current_user: User = Depends(get_current_user),
     history_service: ExecutionHistoryService = Depends(
         get_execution_history_service,
     ),
@@ -95,7 +101,7 @@ def get_validation_records(
     Return validation records.
     """
 
-    execution = history_service.get_execution(execution_id)
+    execution = history_service.get_execution(execution_id, user_id=current_user.id)
 
     if execution is None:
         raise HTTPException(
@@ -113,6 +119,7 @@ def get_validation_records(
 )
 def get_retry_records(
     execution_id: int,
+    current_user: User = Depends(get_current_user),
     history_service: ExecutionHistoryService = Depends(
         get_execution_history_service,
     ),
@@ -121,7 +128,7 @@ def get_retry_records(
     Return retry records.
     """
 
-    execution = history_service.get_execution(execution_id)
+    execution = history_service.get_execution(execution_id, user_id=current_user.id)
 
     if execution is None:
         raise HTTPException(
@@ -139,6 +146,7 @@ def get_retry_records(
 )
 def get_debug_records(
     execution_id: int,
+    current_user: User = Depends(get_current_user),
     history_service: ExecutionHistoryService = Depends(
         get_execution_history_service,
     ),
@@ -147,7 +155,7 @@ def get_debug_records(
     Return debug records.
     """
 
-    execution = history_service.get_execution(execution_id)
+    execution = history_service.get_execution(execution_id, user_id=current_user.id)
 
     if execution is None:
         raise HTTPException(
@@ -156,3 +164,20 @@ def get_debug_records(
         )
 
     return history_service.get_debug_records(execution_id)
+
+@router.get(
+    "/executions/by-session/{session_id}",
+    response_model=ExecutionHistoryResponse,
+    tags=["Execution History"],
+)
+def get_execution_by_session(
+    session_id: str,
+    current_user: User = Depends(get_current_user),
+    history_service: ExecutionHistoryService = Depends(get_execution_history_service),
+):
+    execution = history_service.get_execution_by_session(session_id, user_id=current_user.id)
+
+    if execution is None:
+        raise HTTPException(status_code=404, detail="Execution not found.")
+
+    return execution

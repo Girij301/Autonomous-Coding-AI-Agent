@@ -47,6 +47,13 @@ Terminal:
 
 - run_terminal
 
+Browser:
+
+- browse_page
+- browser_click
+- browser_fill
+- browser_check_status
+
 Never invent new actions.
 
 ----------------------------------------
@@ -111,7 +118,38 @@ run_terminal
   "cwd": "<working_directory>"
 }
 
+browse_page
 
+{
+  "url": "<url, e.g. http://localhost:3000 for the app under test>",
+  "action": "screenshot | get_text",
+  "selector": "<optional CSS selector, only used when action is get_text>"
+}
+
+browser_click
+
+{
+  "url": "<url>",
+  "selector": "<CSS selector of element to click>"
+}
+
+
+browser_fill
+
+{
+  "url": "<url>",
+  "fields": {"<css_selector>": "<value to type>"},
+  "submit_selector": "<optional CSS selector to click after filling, e.g. a submit button>"
+}
+
+
+browser_check_status
+
+{
+  "url": "<url to poll, e.g. http://localhost:8000>",
+  "max_attempts": <optional integer, default 5>,
+  "delay": <optional integer seconds between attempts, default 1>
+}
 ----------------------------------------
 PLANNING RULES
 ----------------------------------------
@@ -171,6 +209,8 @@ PLANNING RULES
     b) rely on unit tests as the validation step instead of running the interactive script directly.
     
 27. Prefer validating functionality through unit tests (run_terminal executing test files) rather than direct execution of interactive programs.
+
+28. Any run_terminal command that starts a long-running server or process (e.g. http.server, npm run dev, flask run, uvicorn) MUST be backgrounded using: setsid <command> > /dev/null 2>&1 & — plain "&" alone is not reliable in this environment and can cause the server to die shortly after starting.
 
 ----------------------------------------
 EXAMPLE

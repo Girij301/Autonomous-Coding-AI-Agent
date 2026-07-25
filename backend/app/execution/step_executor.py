@@ -42,7 +42,13 @@ class StepExecutor:
             tool_output = handler()
 
             # Terminal commands may fail without raising exceptions.
-            if step.action == ActionType.RUN_TERMINAL:
+            if step.action in (
+                ActionType.RUN_TERMINAL,
+                ActionType.BROWSE_PAGE,
+                ActionType.BROWSER_CLICK,
+                ActionType.BROWSER_FILL,
+                ActionType.BROWSER_CHECK_STATUS,
+            ):
 
                 # -----------------------------
                 # Docker execution result object
