@@ -346,7 +346,7 @@ export function executionReducer(
 
     case "step_completed":{
       const success =
-        event.payload?.status==="success";
+        event.payload?.status==="SUCCESS";
       const completed =
         state.completedSteps + 1;
       const successful =
