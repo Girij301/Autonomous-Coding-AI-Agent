@@ -4,6 +4,7 @@ import {
   ListTodo,
   MessageSquare,
   PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   Terminal,
 } from "lucide-react";
@@ -20,12 +21,14 @@ function SidebarButton({
   icon,
   label,
   onClick,
+  collapsed = false,
 }: {
   active: boolean;
   disabled?: boolean;
   icon: React.ReactNode;
   label: string;
   onClick?: () => void;
+  collapsed?: boolean;
 }) {
   return (
     <button
@@ -37,13 +40,11 @@ function SidebarButton({
         flex
         w-full
         items-center
-        gap-3
         rounded-xl
         border
-        px-3
-        py-3
         transition-all
         duration-200
+        ${collapsed ? "justify-center px-0 py-3" : "gap-3 px-3 py-3"}
         ${active
           ? "border-cyan-500/20 bg-cyan-500/10 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.08)]"
           : disabled
@@ -60,37 +61,34 @@ function SidebarButton({
           items-center
           justify-center
           rounded-lg
-          ${active
-            ? "bg-cyan-500/15"
-            : "bg-white/5 group-hover:bg-white/10"
-          }
+          ${active ? "bg-cyan-500/15" : "bg-white/5 group-hover:bg-white/10"}
         `}
       >
         {icon}
       </div>
 
-      <span className="flex-1 text-left text-sm font-medium">
-        {label}
-      </span>
+      {!collapsed && (
+        <>
+          <span className="flex-1 text-left text-sm font-medium">{label}</span>
 
-      {!disabled && active && (
-        <div className="h-2 w-2 rounded-full bg-cyan-400" />
+          {!disabled && active && (
+            <div className="h-2 w-2 rounded-full bg-cyan-400" />
+          )}
+        </>
       )}
     </button>
   );
 }
 
 export function WorkspaceSidebar() {
-  const {
-    layout,
-    setSelectedView,
-    toggleSidebar,
-  } = useWorkspaceStore();
+  const { layout, setSelectedView, toggleSidebar } = useWorkspaceStore();
+
+  const collapsed = layout.sidebarCollapsed;
 
   return (
     <aside
       className={`
-        ${workspaceSidebarVariants()}
+        ${workspaceSidebarVariants({ collapsed })}
         flex
         h-full
         min-h-0
@@ -98,18 +96,10 @@ export function WorkspaceSidebar() {
       `}
     >
       {/* Header */}
-      <div className="mb-8 shrink-0">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
-                Workspace Navigation
-              </h2>
-            </div>
-          </div>
-
+      <div className={`mb-8 shrink-0 ${collapsed ? "flex justify-center" : ""}`}>
+        {collapsed ? (
           <button
-            title="Collapse Sidebar"
+            title="Expand Sidebar"
             onClick={toggleSidebar}
             className="
               rounded-xl
@@ -124,16 +114,51 @@ export function WorkspaceSidebar() {
               hover:text-white
             "
           >
-            <PanelLeftClose className="h-4 w-4" />
+            <PanelLeftOpen className="h-4 w-4" />
           </button>
-        </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
+                Workspace Navigation
+              </h2>
 
-        <div className="mt-5 border-b border-white/10" />
+              <button
+                title="Collapse Sidebar"
+                onClick={toggleSidebar}
+                className="
+                  rounded-xl
+                  border
+                  border-white/10
+                  bg-white/5
+                  p-2
+                  text-white/60
+                  transition-all
+                  duration-200
+                  hover:bg-white/10
+                  hover:text-white
+                "
+              >
+                <PanelLeftClose className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-5 border-b border-white/10" />
+          </>
+        )}
       </div>
 
-      {/* Navigation — scrollable */}
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
+      {/* Navigation */}
+      <div
+        className={`
+          min-h-0
+          flex-1
+          overflow-y-auto
+          ${collapsed ? "flex flex-col items-center gap-3" : "space-y-3 pr-1"}
+        `}
+      >
         <SidebarButton
+          collapsed={collapsed}
           active={layout.selectedView === "chat"}
           icon={<MessageSquare className="h-4 w-4" />}
           label="Chat"
@@ -141,30 +166,33 @@ export function WorkspaceSidebar() {
         />
 
         <SidebarButton
+          collapsed={collapsed}
           active={layout.selectedView === "workspace"}
           icon={<FolderOpen className="h-4 w-4" />}
           label="Workspace"
-          onClick={() =>
-            setSelectedView("workspace")
-          }
+          onClick={() => setSelectedView("workspace")}
         />
 
         <SidebarButton
+          collapsed={collapsed}
           active={layout.selectedView === "planner"}
           icon={<ListTodo className="h-4 w-4" />}
           label="Planner"
-          onClick={() =>
-            setSelectedView("planner")
-          }
+          onClick={() => setSelectedView("planner")}
         />
 
-        <div className="my-4 border-t border-white/10" />
+        {!collapsed && (
+          <>
+            <div className="my-4 border-t border-white/10" />
 
-        <div className="h-80">
-          <Explorer />
-        </div>
+            <div className="h-80">
+              <Explorer />
+            </div>
+          </>
+        )}
 
         <SidebarButton
+          collapsed={collapsed}
           active={false}
           disabled
           icon={<Terminal className="h-4 w-4" />}
@@ -172,6 +200,7 @@ export function WorkspaceSidebar() {
         />
 
         <SidebarButton
+          collapsed={collapsed}
           active={false}
           disabled
           icon={<History className="h-4 w-4" />}
@@ -179,6 +208,7 @@ export function WorkspaceSidebar() {
         />
 
         <SidebarButton
+          collapsed={collapsed}
           active={false}
           disabled
           icon={<Settings className="h-4 w-4" />}
@@ -187,21 +217,19 @@ export function WorkspaceSidebar() {
       </div>
 
       {/* Footer */}
-      <div className="mt-4 shrink-0 rounded-2xl border border-white/10 bg-black/20 p-4">
-        <div className="flex items-center gap-2">
-          <div className="h-2 w-2 rounded-full bg-emerald-400" />
+      {!collapsed && (
+        <div className="mt-4 shrink-0 rounded-2xl border border-white/10 bg-black/20 p-4">
+          <div className="flex items-center gap-2">
+            <div className="h-2 w-2 rounded-full bg-emerald-400" />
+            <p className="text-xs font-medium text-white/70">Workspace Ready</p>
+          </div>
 
-          <p className="text-xs font-medium text-white/70">
-            Workspace Ready
+          <p className="mt-3 text-xs leading-6 text-white/45">
+            Editor, Terminal and History will become available in upcoming
+            Increments
           </p>
         </div>
-
-        <p className="mt-3 text-xs leading-6 text-white/45">
-          Editor, Terminal and
-          History will become available in upcoming
-          Increments
-        </p>
-      </div>
+      )}
     </aside>
   );
 }

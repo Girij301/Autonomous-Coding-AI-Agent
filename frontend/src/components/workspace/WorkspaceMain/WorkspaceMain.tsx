@@ -18,10 +18,7 @@ export function WorkspaceMain() {
     <main className={workspaceMainVariants()}>
       <div className="flex h-full min-h-0 flex-1 gap-5 overflow-hidden">
 
-        {!layout.sidebarCollapsed && (
-          <WorkspaceSidebar />
-        )}
-
+        <WorkspaceSidebar />
         <div className="flex h-full min-h-0 flex-1 flex-col gap-5">
 
           <div className="h-full min-h-0 flex-1">
