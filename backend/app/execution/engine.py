@@ -6,9 +6,11 @@ from app.docker.sandbox import DEFAULT_SANDBOX
 from app.execution.context import ExecutionContext
 from app.execution.events.event_service import EventService
 from app.execution.failure_analyzer import FailureAnalyzer
+from app.execution.plan_sort import PlanDependencyError, topological_sort
 from app.execution.retry_engine import RetryEngine
 from app.execution.step_executor import StepExecutor
 from app.execution.validation_engine import ValidationEngine
+from app.repositories.plan_repository import PlanRepository
 from app.schemas.execution import ExecutionResult, ExecutionStatus
 from app.schemas.execution_memory import ExecutionMemory
 from app.schemas.planner import PlanStep
@@ -30,6 +32,7 @@ class ExecutionEngine:
         validation_engine: ValidationEngine | None = None,
         persistence_service: ExecutionPersistenceService | None = None,
         event_service: EventService | None = None,
+        plan_repository: PlanRepository | None = None,
     ) -> None:
         self.step_executor = step_executor or StepExecutor()
         self.retry_engine = retry_engine or RetryEngine()
@@ -38,6 +41,20 @@ class ExecutionEngine:
         self.validation_engine = validation_engine or ValidationEngine()
         self.persistence_service = persistence_service
         self.events = event_service or EventService()
+        self.plan_repository = plan_repository
+
+    def _set_plan_status(self, context: ExecutionContext, status: str) -> None:
+        if self.plan_repository is None or context.plan_id is None:
+            return
+
+        try:
+            self.plan_repository.set_status(context.plan_id, status)
+        except Exception:
+            logger.exception(
+                "Failed to update plan status | plan_id=%s status=%s",
+                context.plan_id,
+                status,
+            )
 
     def _build_result(
         self,
@@ -97,6 +114,19 @@ class ExecutionEngine:
         finished_event_sent = False
         ai_debugging = False
 
+        try:
+            plan = topological_sort(plan)
+        except PlanDependencyError as exc:
+            logger.error("Invalid plan dependency graph: %s", exc)
+
+            self._set_plan_status(context, "failed")
+
+            return ExecutionResult(
+                success=False,
+                steps=[],
+                execution=None,
+            )
+
         docker_manager = DockerManager()
 
         container = ExecutionContainer(
@@ -123,6 +153,9 @@ class ExecutionEngine:
                     task=context.task,
                     workspace_path=context.workspace.name,
                 )
+
+            self._set_plan_status(context, "executing")
+
             self.events.execution_started(
                 context=context,
                 total_steps=len(plan),
@@ -150,6 +183,8 @@ class ExecutionEngine:
                             execution=context.execution,
                             success=False,
                     )
+
+                    self._set_plan_status(context, "failed")
 
                     self._sync_files(context)
 
@@ -300,6 +335,8 @@ class ExecutionEngine:
                                 success=False,
                             )
 
+                        self._set_plan_status(context, "failed")
+
                         summary = self._build_result(
                             success=False,
                             memory=memory,
@@ -404,6 +441,8 @@ class ExecutionEngine:
                         success=False,
                     )
 
+                self._set_plan_status(context, "failed")
+
                 summary = self._build_result(
                     success=False,
                     memory=memory,
@@ -432,6 +471,8 @@ class ExecutionEngine:
                     execution=context.execution,
                     success=True,
                 )
+
+            self._set_plan_status(context, "completed")
 
             summary = self._build_result(
                 success=True,
@@ -468,6 +509,8 @@ class ExecutionEngine:
                         memory=memory,
                         context=context,
                     ).execution
+
+                self._set_plan_status(context, "failed")
 
                 self._sync_files(context)
 

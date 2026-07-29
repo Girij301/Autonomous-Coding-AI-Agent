@@ -16,6 +16,9 @@ interface ChatPanelProps {
   onSend: (
     message: string,
   ) => Promise<void> | void;
+  onSelectOption?: (
+    answer: string,
+  ) => Promise<void> | void;
 }
 
 function SuggestionCard({
@@ -64,6 +67,7 @@ export function ChatPanel({
   messages,
   loading,
   onSend,
+  onSelectOption,
 }: ChatPanelProps) {
   return (
     <section className="glass flex h-full min-h-0 flex-col rounded-2xl p-5">
@@ -182,6 +186,12 @@ export function ChatPanel({
                 key={index}
                 role={message.role}
                 content={message.content}
+                activeQuestion={
+                  index === messages.length - 1
+                    ? message.activeQuestion
+                    : undefined
+                }
+                onSelectOption={onSelectOption}
               />
             ))}
           </div>

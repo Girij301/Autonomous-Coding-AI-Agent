@@ -1,6 +1,6 @@
 export interface ExecuteRequest {
   session_id: string;
-  task: string;
+  plan_id: number;
 }
 
 export type ExecutionStatus = "success" | "failed" | "pending";

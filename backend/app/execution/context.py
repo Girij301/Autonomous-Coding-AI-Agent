@@ -23,19 +23,10 @@ class ExecutionContext:
 
     user_id: int
 
+    task: str
+
     execution: Execution | None = None
 
     # Persistent Docker container used during
     # the lifetime of this execution.
-    container: ExecutionContainer | None = None
-
-@dataclass
-class ExecutionContext:
-    workspace: Path
-    session_id: str
-    plan_id: int
-    user_id: int
-    task: str
-
-    execution: Execution | None = None
     container: ExecutionContainer | None = None

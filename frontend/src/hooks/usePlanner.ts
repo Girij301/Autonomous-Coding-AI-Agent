@@ -2,12 +2,17 @@ import { useState } from "react";
 
 import {
   PlannerService,
+  type PlanStatus,
   type PlanStep,
 } from "@/services/planner";
 
 export function usePlanner() {
   const [plan, setPlan] = useState<PlanStep[]>([]);
+  const [planId, setPlanId] = useState<number | null>(null);
+  const [status, setStatus] = useState<PlanStatus | null>(null);
   const [loading, setLoading] = useState(false);
+  const [approving, setApproving] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   async function createPlan(
     sessionId: string,
@@ -29,18 +34,72 @@ export function usePlanner() {
       console.groupEnd();
 
       setPlan(response.data.plan);
+      setPlanId(response.data.plan_id);
+      setStatus(response.data.status);
     } catch (error) {
       console.error("Planner Error:", error);
 
       setPlan([]);
+      setPlanId(null);
+      setStatus(null);
     } finally {
       setLoading(false);
     }
   }
 
+  async function approvePlan() {
+    if (planId === null) {
+      return;
+    }
+
+    setApproving(true);
+
+    try {
+      const response = await PlannerService.approvePlan(planId);
+
+      setPlan(response.data.plan);
+      setStatus(response.data.status);
+    } catch (error) {
+      console.error("Plan Approval Error:", error);
+    } finally {
+      setApproving(false);
+    }
+  }
+
+  async function updatePlan(steps: PlanStep[]) {
+    if (planId === null) {
+      return false;
+    }
+
+    setSaving(true);
+
+    try {
+      const response = await PlannerService.updatePlan(planId, {
+        plan: steps,
+      });
+
+      setPlan(response.data.plan);
+      setStatus(response.data.status);
+
+      return true;
+    } catch (error) {
+      console.error("Plan Update Error:", error);
+
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return {
     plan,
+    planId,
+    status,
     loading,
+    approving,
+    saving,
     createPlan,
+    approvePlan,
+    updatePlan,
   };
 }

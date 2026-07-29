@@ -15,4 +15,15 @@ class Plan(Base):
 
     plan = Column(Text, nullable=False)
 
+    status = Column(String, default="draft", nullable=False)
+
+    version = Column(Integer, default=1, nullable=False)
+
     created_at = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
+
+    updated_at = Column(
+        DateTime,
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+        nullable=False,
+    )

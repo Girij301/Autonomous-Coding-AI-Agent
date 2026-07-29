@@ -57,7 +57,7 @@ class Settings(BaseSettings):
     DOCKER_WORKDIR: str = "/workspace"
     DOCKER_NETWORK_DISABLED: bool = False
     DOCKER_AUTO_REMOVE: bool = False
-    DOCKER_MEMORY_LIMIT: str = "512m"
+    DOCKER_MEMORY_LIMIT: str = "1g"
     DOCKER_NANO_CPUS: int = 1_000_000_000
     DOCKER_WORKSPACE_HOST_DIR: str
     # =========================

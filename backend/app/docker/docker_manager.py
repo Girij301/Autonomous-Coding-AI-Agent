@@ -291,6 +291,15 @@ class DockerManager:
         Times out after `timeout` seconds to prevent
         a blocking/foreground command from hanging
         the entire execution indefinitely.
+
+        Commands ending in a background operator ("&") are run
+        via a truly detached Docker exec (detach=True). A plain
+        shell "&" only backgrounds the process within that one
+        exec session — Docker still tears down everything tied
+        to that exec session shortly after it returns, killing
+        the "backgrounded" process along with it. detach=True
+        creates an exec that is not tied to any waiting session,
+        so the process (e.g. a dev server) actually survives.
         """
 
         container = self.get_container(container_id)
@@ -318,6 +327,44 @@ class DockerManager:
             timeout,
             command,
         )
+
+        is_background = command.rstrip().endswith("&")
+
+        if is_background:
+            # Strip the trailing "&" — detach=True already
+            # handles backgrounding at the Docker level, and
+            # leaving a stray "&" inside "sh -c" can interact
+            # oddly with detached execs on some Docker versions.
+            background_command = command.rstrip().rstrip("&").rstrip()
+
+            exec_id = self.client.api.exec_create(
+                container.id,
+                ["sh", "-c", background_command],
+                workdir=workdir,
+                stdout=True,
+                stderr=True,
+            )["Id"]
+
+            self.client.api.exec_start(
+                exec_id,
+                detach=True,
+            )
+
+            elapsed = perf_counter() - start
+
+            logger.info(
+                "Backgrounded command inside container %s (detached exec %s): %s",
+                container.id,
+                exec_id,
+                background_command,
+            )
+
+            return ExecResult(
+                exit_code=0,
+                stdout="",
+                stderr="",
+                execution_time=elapsed,
+            )
 
         def _run():
             return container.exec_run(

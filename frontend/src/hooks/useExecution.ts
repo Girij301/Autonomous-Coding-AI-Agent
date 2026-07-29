@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 import {
   ExecutionService,
@@ -8,24 +8,32 @@ import {
 
 import { useExecutionStore, useWorkspaceStore } from "@/store";
 
-export function useExecution() {
-  const websocketRef = useRef<ExecutionWebSocketService | null>(null);
+// Module-level singleton: survives component remounts,
+// unlike a per-hook-instance useRef. Only one physical
+// websocket connection exists for the whole app.
+let activeWebsocket: ExecutionWebSocketService | null = null;
+let activeSessionId: string | null = null;
 
+export function useExecution() {
   const { state, dispatch, reset, setConnected, setError, setExecution } =
     useExecutionStore();
 
   const { refreshExplorer } = useWorkspaceStore();
 
-  useEffect(() => {
-    return () => {
-      websocketRef.current?.disconnect();
-      websocketRef.current = null;
-    };
-  }, []);
+  // No cleanup-on-unmount here anymore — the connection
+  // is intentionally decoupled from any single component's
+  // lifecycle. It closes itself on execution_finished or
+  // on reconnect exhaustion, not on unmount.
+  useEffect(() => {}, []);
 
   function connect(sessionId: string) {
-    if (websocketRef.current) {
-      websocketRef.current.disconnect();
+    if (activeWebsocket && activeSessionId === sessionId) {
+      return;
+    }
+
+    if (activeWebsocket) {
+      activeWebsocket.disconnect();
+      activeWebsocket = null;
     }
 
     const websocket = new ExecutionWebSocketService(sessionId);
@@ -46,7 +54,8 @@ export function useExecution() {
 
           websocket.disconnect();
 
-          websocketRef.current = null;
+          activeWebsocket = null;
+          activeSessionId = null;
 
           setConnected(false);
         }
@@ -58,7 +67,11 @@ export function useExecution() {
 
       () => {
         setConnected(false);
-        websocketRef.current = null;
+
+        if (activeWebsocket === websocket) {
+          activeWebsocket = null;
+          activeSessionId = null;
+        }
       },
 
       () => {
@@ -66,7 +79,6 @@ export function useExecution() {
         setError("WebSocket connection failed.");
       },
 
-      // NEW: called when reconnect attempts are exhausted
       async () => {
         try {
           const result = await ExecutionService.getBySession(sessionId);
@@ -108,18 +120,20 @@ export function useExecution() {
         } catch {
           setError("Lost connection to the execution. Please refresh.");
         } finally {
-          websocketRef.current = null;
+          activeWebsocket = null;
+          activeSessionId = null;
           setConnected(false);
         }
       },
     );
 
-    websocketRef.current = websocket;
+    activeWebsocket = websocket;
+    activeSessionId = sessionId;
   }
 
   async function execute(
     sessionId: string,
-    task: string,
+    planId: number,
     onStarted?: () => void,
   ) {
     if (state.loading) {
@@ -137,7 +151,7 @@ export function useExecution() {
     try {
       await ExecutionService.execute({
         session_id: sessionId,
-        task,
+        plan_id: planId,
       });
     } catch (error) {
       console.error(error);

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo} from "react";
 
 import { useWorkspaceStore } from "@/store";
 
@@ -9,7 +9,6 @@ import { AgentActivity } from "../AgentActivity";
 import {
   useChat,
   usePlanner,
-  useExecution,
 } from "@/hooks";
 
 import { workspaceContentVariants } from "./workspaceContentVariants";
@@ -20,31 +19,19 @@ export function WorkspaceContent() {
     []
   );
 
+  const planner = usePlanner();
+
+  const { layout } = useWorkspaceStore();
+
   const {
     messages,
     loading,
     sendMessage,
-  } = useChat(sessionId);
+    answerActiveQuestion,
+  } = useChat(sessionId, (enrichedTask) => {
+    planner.createPlan(sessionId, enrichedTask);
+  });
 
-  const planner = usePlanner();
-
-  const execution = useExecution();
-
-  const { layout } = useWorkspaceStore();
-
-  const [currentTask, setCurrentTask] =
-    useState("");
-
-  async function handleSend(message: string) {
-    setCurrentTask(message);
-
-    await sendMessage(message);
-
-    await planner.createPlan(
-      sessionId,
-      message
-    );
-  }
 
   return (
     <main className={workspaceContentVariants()}>
@@ -53,16 +40,22 @@ export function WorkspaceContent() {
           <ChatPanel
             messages={messages}
             loading={loading}
-            onSend={handleSend}
+            onSend={sendMessage}
+            onSelectOption={answerActiveQuestion}
           />
         )}
 
         {layout.selectedView === "planner" && (
           <PlannerPanel
             sessionId={sessionId}
-            task={currentTask}
+            planId={planner.planId}
+            status={planner.status}
             plan={planner.plan}
             loading={planner.loading}
+            approving={planner.approving}
+            saving={planner.saving}
+            onApprove={planner.approvePlan}
+            onUpdatePlan={planner.updatePlan}
           />
         )}
 
@@ -73,7 +66,8 @@ export function WorkspaceContent() {
               <ChatPanel
                 messages={messages}
                 loading={loading}
-                onSend={handleSend}
+                onSend={sendMessage}
+                onSelectOption={answerActiveQuestion}
               />
             </div>
 
@@ -82,17 +76,18 @@ export function WorkspaceContent() {
 
               {planner.plan.length > 0 && (
                 <div
-                  className={`flex-shrink-0 overflow-hidden transition-all duration-500 ${
-                    execution.loading
-                      ? "h-28"
-                      : "h-80"
-                    }`}
+                  className="flex-shrink-0 overflow-hidden transition-all duration-500 h-80"
                 >
                   <PlannerPanel
                     sessionId={sessionId}
-                    task={currentTask}
+                    planId={planner.planId}
+                    status={planner.status}
                     plan={planner.plan}
                     loading={planner.loading}
+                    approving={planner.approving}
+                    saving={planner.saving}
+                    onApprove={planner.approvePlan}
+                    onUpdatePlan={planner.updatePlan}
                   />
                 </div>
               )}

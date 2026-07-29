@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 
 class ExecuteRequest(BaseModel):
     """
-    Request for the complete AI execution pipeline.
+    Request to execute an approved plan.
     """
 
     session_id: str = Field(
@@ -11,8 +11,4 @@ class ExecuteRequest(BaseModel):
         min_length=1,
     )
 
-    task: str = Field(
-        ...,
-        min_length=3,
-        max_length=1000,
-    )
+    plan_id: int = Field(...)

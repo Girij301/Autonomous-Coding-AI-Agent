@@ -1,2 +1,2 @@
 export * from "./planner.service";
-export * from "./types";
+export type * from "./types";

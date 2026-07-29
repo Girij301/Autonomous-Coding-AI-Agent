@@ -5,14 +5,20 @@ import {
 
 import { cn } from "@/lib";
 
+import type { ClarificationQuestion } from "@/services/planner";
+
 interface ChatMessageProps {
   role: "user" | "assistant";
   content: string;
+  activeQuestion?: ClarificationQuestion;
+  onSelectOption?: (answer: string) => void;
 }
 
 export function ChatMessage({
   role,
   content,
+  activeQuestion,
+  onSelectOption,
 }: ChatMessageProps) {
   const isUser = role === "user";
 
@@ -59,6 +65,34 @@ export function ChatMessage({
         )}
       >
         {content}
+
+        {activeQuestion?.options && onSelectOption && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {activeQuestion.options.map((option) => (
+              <button
+                key={option}
+                onClick={() => onSelectOption(option)}
+                className="
+                  rounded-lg
+                  border
+                  border-cyan-500/20
+                  bg-cyan-500/10
+                  px-3
+                  py-1.5
+                  text-xs
+                  font-medium
+                  text-cyan-300
+                  transition-all
+                  duration-200
+                  hover:border-cyan-500/40
+                  hover:bg-cyan-500/20
+                "
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {isUser && (

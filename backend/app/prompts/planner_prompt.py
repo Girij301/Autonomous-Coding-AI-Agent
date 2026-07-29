@@ -210,7 +210,7 @@ PLANNING RULES
     
 27. Prefer validating functionality through unit tests (run_terminal executing test files) rather than direct execution of interactive programs.
 
-28. Any run_terminal command that starts a long-running server or process (e.g. http.server, npm run dev, flask run, uvicorn) MUST be backgrounded using: setsid <command> > /dev/null 2>&1 & — plain "&" alone is not reliable in this environment and can cause the server to die shortly after starting.
+28. Any run_terminal command that starts a long-running server or process (e.g. http.server, npm run dev, flask run, uvicorn) MUST be backgrounded using: setsid <command> > server.log 2>&1 & (redirect to a "server.log" file in the same working directory, NEVER to /dev/null) — plain "&" alone is not reliable in this environment and can cause the server to die shortly after starting. Writing to a log file instead of /dev/null is required so failures can be diagnosed if the server does not start correctly.
 
 ----------------------------------------
 EXAMPLE

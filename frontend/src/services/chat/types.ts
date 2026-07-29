@@ -15,4 +15,5 @@ export interface ChatResponse {
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
+  activeQuestion?: import("@/services/planner").ClarificationQuestion;
 }

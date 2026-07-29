@@ -8,6 +8,7 @@ from app.monitoring.execution_metrics import execution_metrics
 from app.repositories.debug_repository import DebugRepository
 from app.repositories.execution_repository import ExecutionRepository
 from app.repositories.execution_step_repository import ExecutionStepRepository
+from app.repositories.plan_repository import PlanRepository
 from app.repositories.retry_repository import RetryRepository
 from app.repositories.validation_repository import ValidationRepository
 from app.schemas.execution import ExecutionResult
@@ -18,12 +19,6 @@ from sqlalchemy.orm import Session
 from app.utils.path_utils import slugify_task
 
 class ExecutionService:
-    """
-    Service responsible for coordinating plan execution.
-
-    It prepares the execution context and delegates the
-    execution workflow to the ExecutionEngine.
-    """
 
     def __init__(
         self,
@@ -39,13 +34,17 @@ class ExecutionService:
             debug_repository=DebugRepository(db),
         )
 
+        plan_repository = PlanRepository(db)
+
         if engine is None:
             self.engine = ExecutionEngine(
                 persistence_service=persistence_service,
+                plan_repository=plan_repository,
             )
         else:
             self.engine = engine
             self.engine.persistence_service = persistence_service
+            self.engine.plan_repository = plan_repository
 
     def execute_plan(
         self,

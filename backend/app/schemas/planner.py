@@ -34,10 +34,30 @@ class PlanStep(BaseModel):
 
     goal: str | None = None
 
+    depends_on: list[int] = Field(default_factory=list)
+
     parameters: dict[str, Any] = Field(default_factory=dict)
 
 
 class PlannerResponse(BaseModel):
     task: str
 
+    plan: list[PlanStep]
+
+
+class PlanRecordResponse(BaseModel):
+    plan_id: int
+
+    session_id: str
+
+    task: str
+
+    plan: list[PlanStep]
+
+    status: str
+
+    version: int
+
+
+class PlanUpdateRequest(BaseModel):
     plan: list[PlanStep]
