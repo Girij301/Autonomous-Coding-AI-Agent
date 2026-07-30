@@ -44,6 +44,10 @@ class ToolRegistry:
                     content=step.parameters.get("content"),
                     goal=step.parameters.get("goal"),
                     step_description=step.description,
+                    project_files=self._list_all_project_files(),
+                    related_files_content=self._get_related_files_content(
+                        step.parameters["relative_path"]
+                    ),
                 )
             ),
             ActionType.APPEND_FILE: (
@@ -102,3 +106,45 @@ class ToolRegistry:
         }
 
         return handlers.get(step.action)
+
+    def _list_all_project_files(self) -> list[str]:
+        """
+        Recursively list every file currently in the workspace,
+        so file-generation prompts know exact sibling paths/names.
+        """
+        files = []
+        for path in self.context.workspace.rglob("*"):
+            if path.is_file():
+                files.append(str(path.relative_to(self.context.workspace)))
+        return files
+
+    def _get_related_files_content(
+        self,
+        relative_path: str,
+    ) -> dict[str, str]:
+        """
+        Pull in content of key sibling files (package.json in the
+        same directory, and index.html if generating JS/CSS) so the
+        model stays consistent with existing names/exports/IDs.
+        """
+        from pathlib import Path
+
+        related: dict[str, str] = {}
+        target_dir = Path(relative_path).parent
+
+        candidates = [
+            target_dir / "package.json",
+            target_dir / "index.html",
+        ]
+
+        for candidate in candidates:
+            candidate_str = str(candidate)
+            if candidate_str == relative_path:
+                continue
+            if self.file_tool.exists(candidate_str):
+                try:
+                    related[candidate_str] = self.file_tool.read_file(candidate_str)
+                except Exception:
+                    pass
+
+        return related

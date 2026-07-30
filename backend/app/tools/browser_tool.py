@@ -22,7 +22,9 @@ class BrowserTool:
         selector: str | None = None,
     ):
         if action == "screenshot":
-            script = self._screenshot_script(url)
+            import time
+            output_path = f"screenshots/screenshot_{int(time.time())}.png"
+            script = self._screenshot_script(url, output_path=output_path)
         elif action == "get_text":
             script = self._get_text_script(url, selector or "body")
         else:
@@ -104,15 +106,17 @@ class BrowserTool:
     # Script builders
     # ------------------------------------------------------------
 
-    def _screenshot_script(self, url: str) -> str:
+    def _screenshot_script(self, url: str, output_path: str) -> str:
         return (
+            "import os\n"
             "from playwright.sync_api import sync_playwright\n"
+            f'os.makedirs(os.path.dirname("{output_path}") or ".", exist_ok=True)\n'
             "with sync_playwright() as p:\n"
             "    browser = p.chromium.launch()\n"
             "    page = browser.new_page()\n"
             f'    page.goto("{url}", wait_until="networkidle")\n'
-            '    page.screenshot(path="screenshot.png")\n'
-            '    print("OK: screenshot saved to screenshot.png")\n'
+            f'    page.screenshot(path="{output_path}")\n'
+            f'    print("OK: screenshot saved to {output_path}")\n'
             "    browser.close()\n"
         )
 

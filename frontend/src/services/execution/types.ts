@@ -77,3 +77,19 @@ export interface ExecutionHistoryItem {
   created_at: string;
   updated_at: string;
 }
+
+export interface ExecutionStepItem {
+  id: number;
+  execution_id: number;
+  step_index: number;
+  action: string;
+  description: string;
+  status: string;
+  tool_name: string | null;
+  output: string | null;
+  error: string | null;
+  duration_ms: number;
+  started_at: string;
+  completed_at: string | null;
+  created_at: string;
+}

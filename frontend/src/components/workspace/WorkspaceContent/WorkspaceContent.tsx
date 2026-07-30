@@ -5,6 +5,7 @@ import { useWorkspaceStore } from "@/store";
 import { ChatPanel } from "../ChatPanel";
 import { PlannerPanel } from "../PlannerPanel";
 import { AgentActivity } from "../AgentActivity";
+import { HistoryPanel } from "../HistoryPanel";
 
 import {
   useChat,
@@ -58,7 +59,7 @@ export function WorkspaceContent() {
             onUpdatePlan={planner.updatePlan}
           />
         )}
-
+        {layout.selectedView === "history" && <HistoryPanel />}
         {layout.selectedView === "workspace" && (
           <div className="grid h-full min-h-0 gap-5 xl:grid-cols-[320px_minmax(0,1fr)]">
             {/* Chat */}

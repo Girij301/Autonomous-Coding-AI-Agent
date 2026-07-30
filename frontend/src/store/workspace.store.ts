@@ -5,7 +5,7 @@ import { WorkspaceService } from "@/services/workspace";
 
 const STORAGE_KEY = "acb-workspace-layout";
 
-type WorkspaceView = "chat" | "workspace" | "planner";
+type WorkspaceView = "chat" | "workspace" | "planner" | "history";
 
 type WorkspacePanel = "chat" | "planner" | "activity";
 

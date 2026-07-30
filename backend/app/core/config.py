@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     # AI
     # =========================
     GEMINI_API_KEY: str
-    MODEL_NAME: str = "gemini-2.5-flash"
+    MODEL_NAME: str = "gemini-3.1-flash-lite"
 
     # =========================
     # Clerk
@@ -78,6 +78,7 @@ class Settings(BaseSettings):
     DEFAULT_VALIDATORS: tuple[tuple[str, str | None], ...] = (
         ("python -m compileall .", "*.py"),
         ("ruff check .", "*.py"),
+        ("npm run build --if-present", "package.json"),
     )
 
     # =========================

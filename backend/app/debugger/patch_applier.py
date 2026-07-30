@@ -81,3 +81,37 @@ class PatchApplier:
                 "parameters": updated_parameters,
             }
         )
+
+    def apply_dependency_patches(
+        self,
+        suggestion: DebugSuggestion,
+        container,
+    ) -> None:
+        """
+        Install AI-suggested system/package dependencies
+        inside the running sandbox container.
+        """
+        if not suggestion.dependencies or container is None:
+            return
+
+        for dep in suggestion.dependencies:
+            manager = dep.manager or "apt-get"
+
+            if manager.startswith("apt-get"):
+                install_cmd = f"apt-get update && apt-get install -y {dep.package}"
+            elif manager == "pip":
+                install_cmd = f"pip install {dep.package}"
+            elif manager == "npm":
+                install_cmd = f"npm install -g {dep.package}"
+            else:
+                install_cmd = f"{manager} install {dep.package}"
+
+            logger.info("Installing dependency: %s", install_cmd)
+            result = container.execute(install_cmd, cwd=None, timeout=120)
+
+            if getattr(result, "exit_code", 1) != 0:
+                logger.error(
+                    "Dependency install failed: %s | stderr=%s",
+                    dep.package,
+                    getattr(result, "stderr", ""),
+                )

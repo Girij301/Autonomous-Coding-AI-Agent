@@ -1,6 +1,8 @@
 import subprocess
 import time
 
+from pathlib import Path
+
 from app.executors.base_executor import BaseExecutor
 from app.utils.path_utils import get_safe_path
 
@@ -15,9 +17,10 @@ class LocalExecutor(BaseExecutor):
         command: str,
         cwd: str = ".",
         timeout: int = 60,
+        workspace: Path | None = None,
     ) -> dict:
 
-        working_directory = get_safe_path(cwd)
+        working_directory = get_safe_path(cwd, workspace=workspace)
 
         if not working_directory.exists():
             raise FileNotFoundError(f"Directory '{cwd}' does not exist.")

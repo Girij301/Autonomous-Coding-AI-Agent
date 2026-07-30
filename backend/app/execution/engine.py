@@ -375,6 +375,7 @@ class ExecutionEngine:
                         ],
                         workspace=context.workspace,
                         step=step,
+                        container=context.container,
                     )
 
                     if patched_step is not None:
@@ -426,6 +427,7 @@ class ExecutionEngine:
             self.events.validation_completed(
                 context=context,
                 success=validation.success,
+                results=validation.results,
             )
 
             if not validation.success:
@@ -504,6 +506,11 @@ class ExecutionEngine:
                     self.persistence_service is not None
                     and context.execution is not None
                 ):
+                    self.persistence_service.complete_execution(
+                        execution=context.execution,
+                        success=False,
+                    )
+
                     summary = self._build_result(
                         success=False,
                         memory=memory,

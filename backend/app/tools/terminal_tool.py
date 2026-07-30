@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from app.executors.local_executor import LocalExecutor
 
 
@@ -16,6 +18,7 @@ class TerminalTool:
         command: str,
         cwd: str = ".",
         timeout: int = 60,
+        workspace: Path | None = None,
     ) -> dict:
         """
         Execute a command using the configured executor.
@@ -25,4 +28,5 @@ class TerminalTool:
             command=command,
             cwd=cwd,
             timeout=timeout,
+            workspace=workspace,
         )

@@ -11,3 +11,4 @@ export * from "./ExecutionPanel";
 export * from "./InspectorPanel";
 
 export * from "./BottomPanel";
+export * from "./HistoryPanel";

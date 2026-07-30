@@ -212,6 +212,16 @@ PLANNING RULES
 
 28. Any run_terminal command that starts a long-running server or process (e.g. http.server, npm run dev, flask run, uvicorn) MUST be backgrounded using: setsid <command> > server.log 2>&1 & (redirect to a "server.log" file in the same working directory, NEVER to /dev/null) — plain "&" alone is not reliable in this environment and can cause the server to die shortly after starting. Writing to a log file instead of /dev/null is required so failures can be diagnosed if the server does not start correctly.
 
+29. Whenever a package.json, requirements.txt, or any other dependency
+    manifest file is written for a directory (via write_file), you MUST
+    insert a run_terminal step to install those dependencies in that
+    same directory BEFORE any run_terminal step that starts, runs, or
+    executes code from that directory. This applies to every language:
+    - Node/npm projects: "npm install" (cwd = the directory containing package.json)
+    - Python projects: "pip install -r requirements.txt" (cwd = the directory containing requirements.txt)
+    This install step is NON-NEGOTIABLE and must never be skipped,
+    even for small projects. A server start step with no prior
+    install step for that directory is an invalid plan.
 ----------------------------------------
 EXAMPLE
 ----------------------------------------
@@ -278,9 +288,18 @@ Output:
     {
       "step": 7,
       "action": "run_terminal",
+      "description": "Install project dependencies.",
+      "parameters": {
+        "command": "npm install",
+        "cwd": "todo-app"
+      }
+    },
+    {
+      "step": 8,
+      "action": "run_terminal",
       "description": "Run the application to verify setup.",
       "parameters": {
-        "command": "npm run dev",
+        "command": "setsid npm run dev > server.log 2>&1 &",
         "cwd": "todo-app"
       }
     }

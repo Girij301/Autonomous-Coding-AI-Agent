@@ -5,8 +5,6 @@ import {
   MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
-  Settings,
-  Terminal,
 } from "lucide-react";
 
 import { useWorkspaceStore } from "@/store";
@@ -190,29 +188,12 @@ export function WorkspaceSidebar() {
             </div>
           </>
         )}
-
         <SidebarButton
           collapsed={collapsed}
-          active={false}
-          disabled
-          icon={<Terminal className="h-4 w-4" />}
-          label="Terminal"
-        />
-
-        <SidebarButton
-          collapsed={collapsed}
-          active={false}
-          disabled
+          active={layout.selectedView === "history"}
           icon={<History className="h-4 w-4" />}
           label="History"
-        />
-
-        <SidebarButton
-          collapsed={collapsed}
-          active={false}
-          disabled
-          icon={<Settings className="h-4 w-4" />}
-          label="Settings"
+          onClick={() => setSelectedView("history")}
         />
       </div>
 

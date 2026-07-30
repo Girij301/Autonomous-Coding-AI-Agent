@@ -13,14 +13,9 @@ class WriteFileHandler:
         content: str | None = None,
         goal: str | None = None,
         step_description: str | None = None,
+        project_files: list[str] | None = None,
+        related_files_content: dict[str, str] | None = None,
     ):
-        """
-        Write content to an existing file.
-
-        If explicit content is provided, write it directly.
-        Otherwise, generate the content using the AI generation service.
-        """
-
         if content is None:
             if not goal:
                 raise ValueError("Either 'content' or 'goal' must be provided.")
@@ -29,6 +24,8 @@ class WriteFileHandler:
                 goal=goal,
                 step_description=step_description or "",
                 relative_path=relative_path,
+                project_files=project_files,
+                related_files_content=related_files_content,
             )
 
         return self.file_tool.write_file(

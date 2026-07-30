@@ -33,6 +33,7 @@ class DebugManager:
         history: list,
         workspace: Path,
         step: PlanStep | None = None,
+        container=None,
     ) -> tuple[
         FailureAnalysis,
         DebugSuggestion,
@@ -85,6 +86,11 @@ class DebugManager:
             workspace=workspace,
             cwd=cwd,
         )
+        self.patch_applier.apply_dependency_patches(
+            suggestion=suggestion,
+            container=container,
+            
+        )
         if (
             not suggestion.files
             and not suggestion.commands
@@ -113,5 +119,6 @@ class DebugManager:
                 suggestion=suggestion,
                 step=step,
             )
+
 
         return analysis, suggestion, patched_step

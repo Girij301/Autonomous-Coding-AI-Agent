@@ -1,45 +1,61 @@
 import {
-  Activity,
-  Terminal,
- AlertCircle,
+  AlertCircle,
   FileText,
+  XCircle,
 } from "lucide-react";
+import { useState } from "react";
 
-import { useWorkspaceStore } from "@/store";
+import { useExecution } from "@/hooks";
+
+type BottomTab = "problems" | "output";
+
+interface ValidationFailure {
+  validator: string;
+  stdout: string | null;
+  stderr: string | null;
+}
 
 export function BottomPanel() {
-  const { layout, setActivePanel } =
-    useWorkspaceStore();
+  const { timeline, failedSteps } = useExecution();
+
+  const [activeTab, setActiveTab] =
+    useState<BottomTab>("problems");
+
+  const stepFailures = timeline.filter(
+    (entry) =>
+      entry.type === "step_completed" &&
+      entry.payload?.status !== "SUCCESS",
+  );
+
+  const validationFailures = timeline.filter(
+    (entry) =>
+      entry.type === "validation_completed" &&
+      entry.payload?.success === false,
+  );
+
+  const totalProblems =
+    failedSteps + validationFailures.length;
 
   function Tab({
     id,
     icon,
     label,
     disabled = false,
+    count,
   }: {
-    id:
-      | "activity"
-      | "chat"
-      | "planner";
+    id: BottomTab;
     icon: React.ReactNode;
     label: string;
     disabled?: boolean;
+    count?: number;
   }) {
-    const active =
-      layout.activePanel === id;
+    const active = activeTab === id;
 
     return (
       <button
         disabled={disabled}
-        title={
-          disabled
-            ? `${label} (Coming Soon)`
-            : label
-        }
-        onClick={() =>
-          !disabled &&
-          setActivePanel(id)
-        }
+        title={disabled ? `${label} (Coming Soon)` : label}
+        onClick={() => !disabled && setActiveTab(id)}
         className={`
           flex
           items-center
@@ -62,6 +78,11 @@ export function BottomPanel() {
       >
         {icon}
         {label}
+        {typeof count === "number" && count > 0 && (
+          <span className="rounded-full bg-red-500/20 px-1.5 text-[11px] text-red-300">
+            {count}
+          </span>
+        )}
       </button>
     );
   }
@@ -94,65 +115,132 @@ export function BottomPanel() {
         "
       >
         <Tab
-          id="activity"
-          icon={
-            <Activity className="h-4 w-4" />
-          }
-          label="Activity"
-        />
-
-        <Tab
-          id="chat"
-          disabled
-          icon={
-            <Terminal className="h-4 w-4" />
-          }
-          label="Terminal"
-        />
-
-        <Tab
-          id="planner"
-          disabled
-          icon={
-            <AlertCircle className="h-4 w-4" />
-          }
+          id="problems"
+          icon={<AlertCircle className="h-4 w-4" />}
           label="Problems"
+          count={totalProblems}
         />
 
         <Tab
-          id="planner"
+          id="output"
           disabled
-          icon={
-            <FileText className="h-4 w-4" />
-          }
+          icon={<FileText className="h-4 w-4" />}
           label="Output"
         />
       </div>
 
       {/* Content */}
 
-      <div
-        className="
-          flex
-          flex-1
-          items-center
-          justify-center
-          bg-black/20
-        "
-      >
-        <div className="text-center">
-          <Activity className="mx-auto h-10 w-10 text-cyan-400/70" />
+      <div className="flex-1 overflow-y-auto bg-black/20 p-4">
+        {activeTab === "problems" && (
+          <>
+            {stepFailures.length === 0 &&
+            validationFailures.length === 0 ? (
+              <div className="flex h-full items-center justify-center">
+                <div className="text-center">
+                  <AlertCircle className="mx-auto h-10 w-10 text-white/20" />
 
-          <h3 className="mt-4 text-base font-semibold text-white">
-            Activity Panel
-          </h3>
+                  <p className="mt-4 text-sm font-medium text-white/70">
+                    No problems
+                  </p>
 
-          <p className="mt-2 max-w-lg text-sm leading-7 text-white/45">
-            The live execution dashboard will appear
-            here. Terminal, Problems and Output will
-            become available in future milestones.
-          </p>
-        </div>
+                  <p className="mt-2 max-w-lg text-xs leading-6 text-white/40">
+                    Failed steps or validation checks from the
+                    current execution will appear here.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {stepFailures.map((entry) => {
+                  const output = entry.payload?.output as
+                    | Record<string, unknown>
+                    | undefined;
+
+                  const detail =
+                    (entry.payload?.error as string | undefined) ??
+                    (output?.error as string | undefined);
+
+                  return (
+                    <div
+                      key={entry.id}
+                      className="rounded-lg border border-red-400/20 bg-red-500/5 p-3"
+                    >
+                      <div className="flex items-center gap-2">
+                        <XCircle className="h-4 w-4 shrink-0 text-red-400" />
+
+                        <span className="text-xs font-medium text-red-300">
+                          {entry.step_number !== null
+                            ? `Step ${entry.step_number}`
+                            : "Execution"}
+                        </span>
+                      </div>
+
+                      <p className="mt-2 text-sm text-white/80">
+                        {entry.message}
+                      </p>
+
+                      {detail && (
+                        <p className="mt-1 rounded-md border border-red-400/10 bg-black/20 p-2 text-xs leading-5 text-white/50">
+                          {detail}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {validationFailures.map((entry) => {
+                  const failures =
+                    (entry.payload?.failures as
+                      | ValidationFailure[]
+                      | undefined) ?? [];
+
+                  return (
+                    <div
+                      key={entry.id}
+                      className="rounded-lg border border-red-400/20 bg-red-500/5 p-3"
+                    >
+                      <div className="flex items-center gap-2">
+                        <XCircle className="h-4 w-4 shrink-0 text-red-400" />
+
+                        <span className="text-xs font-medium text-red-300">
+                          Validation
+                        </span>
+                      </div>
+
+                      <p className="mt-2 text-sm text-white/80">
+                        {entry.message}
+                      </p>
+
+                      {failures.map((failure, index) => (
+                        <div
+                          key={`${entry.id}-${index}`}
+                          className="mt-2 rounded-md border border-red-400/10 bg-black/20 p-2"
+                        >
+                          <p className="text-xs font-medium text-white/60">
+                            {failure.validator}
+                          </p>
+
+                          {failure.stderr && (
+                            <pre className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-white/50">
+                              {failure.stderr}
+                            </pre>
+                          )}
+
+                          {!failure.stderr && failure.stdout && (
+                            <pre className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-white/50">
+                              {failure.stdout}
+                            </pre>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </>
+        )}
       </div>
     </section>
   );

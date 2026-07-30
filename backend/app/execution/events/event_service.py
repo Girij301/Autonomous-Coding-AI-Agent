@@ -4,6 +4,7 @@ from app.execution.events.execution_event import ExecutionEvent
 from app.execution.events.global_publisher import execution_event_publisher
 from app.schemas.execution import ExecutionSummary, StepResult
 from app.schemas.planner import PlanStep
+from app.schemas.validation import ValidationResult
 
 
 class EventService:
@@ -176,7 +177,19 @@ class EventService:
         *,
         context: ExecutionContext,
         success: bool,
+        results: list[ValidationResult] | None = None,
     ) -> None:
+        failures = [
+            {
+                "validator": result.validator,
+                "message": result.message,
+                "stdout": (result.output or {}).get("stdout"),
+                "stderr": (result.output or {}).get("stderr"),
+            }
+            for result in (results or [])
+            if not result.success
+        ]
+
         self.publisher.publish(
             ExecutionEvent(
                 type=ExecutionEventType.VALIDATION_COMPLETED,
@@ -184,9 +197,14 @@ class EventService:
                 execution_id=(
                     context.execution.id if context.execution is not None else None
                 ),
-                message="Validation completed.",
+                message=(
+                    "Validation completed."
+                    if success
+                    else f"Validation failed ({len(failures)} check(s))."
+                ),
                 payload={
                     "success": success,
+                    "failures": failures,
                 },
             )
         )

@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from pathlib import Path
 
 
 class BaseExecutor(ABC):
@@ -15,6 +16,7 @@ class BaseExecutor(ABC):
         command: str,
         cwd: str = ".",
         timeout: int = 60,
+        workspace: Path | None = None,
     ) -> dict:
 
         pass
