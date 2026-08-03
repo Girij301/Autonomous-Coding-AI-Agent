@@ -83,6 +83,11 @@ RULES
 
 7. Return ONLY valid JSON. No markdown, no commentary.
 
+8. When enriching the task, if the user has not specified a visual style,
+   add a note in "enriched_task" that the build should have a distinctive,
+   intentional visual identity appropriate to the subject matter — not a
+   generic default template — without inventing unrequested features.
+
 ----------------------------------------
 USER TASK
 ----------------------------------------

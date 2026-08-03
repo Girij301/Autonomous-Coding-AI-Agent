@@ -32,6 +32,7 @@ class BrowserTool:
 
         return self._run_script(context, script)
 
+
     def click(self, context, url: str, selector: str):
         script = (
             "from playwright.sync_api import sync_playwright\n"
@@ -100,7 +101,17 @@ class BrowserTool:
             'print("FAIL: server did not respond in time")\n'
             "sys.exit(1)\n"
         )
-        return self._run_script(context, script, script_path="_status_check.py")
+
+        # Worst case: every attempt times out (2s) then sleeps (delay),
+        # plus a buffer for script startup/teardown overhead.
+        run_timeout = (max_attempts * (2 + delay)) + 15
+
+        return self._run_script(
+            context,
+            script,
+            script_path="_status_check.py",
+            timeout=run_timeout,
+        )
 
     # ------------------------------------------------------------
     # Script builders
@@ -136,7 +147,13 @@ class BrowserTool:
     # Shared execution helper
     # ------------------------------------------------------------
 
-    def _run_script(self, context, script: str, script_path: str = "_browser_task.py"):
+    def _run_script(
+        self,
+        context,
+        script: str,
+        script_path: str = "_browser_task.py",
+        timeout: int | None = None,
+    ):
         write_result = self.terminal_service.execute_command(
             context=context,
             command=f"cat > {script_path} << 'EOF'\n{script}\nEOF",
@@ -150,6 +167,7 @@ class BrowserTool:
             context=context,
             command=f"python {script_path}",
             cwd=".",
+            timeout=timeout,
         )
 
         self.terminal_service.execute_command(

@@ -117,7 +117,11 @@ class DockerManager:
                 str(config.workspace_host): {
                     "bind": config.workspace_container,
                     "mode": "rw",
-                }
+                },
+                "acb_npm_cache": {
+                    "bind": "/root/.npm",
+                    "mode": "rw",
+                },
             },
             environment=config.environment,
             network_disabled=config.network_disabled,
@@ -339,7 +343,7 @@ class DockerManager:
 
             exec_id = self.client.api.exec_create(
                 container.id,
-                ["sh", "-c", background_command],
+                ["sh", "-c", f"chmod -R a+rwX /workspace 2>/dev/null; {background_command}"],
                 workdir=workdir,
                 stdout=True,
                 stderr=True,
@@ -371,7 +375,7 @@ class DockerManager:
                 [
                     "sh",
                     "-c",
-                    command,
+                    f"chmod -R a+rwX /workspace 2>/dev/null; {command}",
                 ],
                 stdout=True,
                 stderr=True,

@@ -1,6 +1,8 @@
 from app.core.logger import logger
 from app.services.gemini_service import GeminiService
 
+UI_EXTENSIONS = {".html", ".css", ".jsx", ".tsx", ".vue", ".svelte", ".scss"}
+
 
 class CodeGenerationService:
     """
@@ -57,6 +59,44 @@ class CodeGenerationService:
                 "function signatures):\n" + "\n\n".join(blocks) + "\n"
             )
 
+        is_ui_file = any(relative_path.endswith(ext) for ext in UI_EXTENSIONS)
+
+        design_section = ""
+        if is_ui_file:
+            design_section = """
+DESIGN QUALITY REQUIREMENTS (this file affects visual output):
+
+- Follow the palette, typography, and layout concept defined in DESIGN.md
+  (see related files above) exactly. Do not substitute your own defaults.
+- Never use system-ui/-apple-system as the only font stack — import and
+  apply the typefaces named in DESIGN.md.
+- Never default to white background + pure black text + one generic
+  blue accent (#0d6efd or similar) unless DESIGN.md explicitly calls
+  for that palette.
+- Avoid uniform rounded-corner cards with flat drop shadows as the
+  default component style unless DESIGN.md specifies it — vary spacing,
+  hierarchy, and treatment intentionally.
+- Include at least one deliberate interaction/motion detail (hover
+  state, transition, scroll behavior) appropriate to the component.
+- Match the layout concept and signature element named in DESIGN.md.
+- If this project's globals.css does NOT contain "@tailwind base;", do NOT
+  use Tailwind utility classes (e.g. bg-[#...], flex, px-8, hover:). Write
+  plain CSS classes in globals.css instead and reference them via
+  className="your-class-name".
+- When using Tailwind utility classes for colors, ALWAYS use arbitrary
+  value syntax with the exact hex from DESIGN.md, e.g. bg-[#0A0A0A],
+  text-[#F5F5F5], border-[#C5A059]. NEVER invent named color classes
+  like bg-obsidian, text-bone, or bg-slate — Tailwind does not recognize
+  custom color names unless explicitly registered in tailwind.config.js,
+  which this project does not do.
+- If this file is a Next.js App Router component (page.tsx, layout.tsx, or
+  any file under app/) and uses any interactivity — onClick, onSubmit,
+  onChange, useState, useEffect, or any other event handler or React hook —
+  it MUST start with 'use client'; as the very first line, before any
+  imports. The App Router defaults every component to a Server Component,
+  which cannot use event handlers or hooks.
+"""
+
         prompt = f"""
 You are an autonomous senior software engineer.
 
@@ -74,6 +114,7 @@ Target File:
 
 {relative_path}
 {file_list_section}{related_content_section}
+{design_section}
 Your responsibility is to generate ONLY the contents of the target file.
 
 Important Rules:
@@ -101,7 +142,7 @@ Return ONLY the file contents.
 
         content = self.gemini.generate_response(
             prompt,
-            temperature=0.05,
+            temperature=0.6 if is_ui_file else 0.05,
             max_output_tokens=2048,
         )
 

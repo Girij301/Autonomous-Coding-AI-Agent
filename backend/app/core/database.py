@@ -40,6 +40,7 @@ engine = create_engine(
     DATABASE_URL,
     connect_args=connect_args,
     pool_pre_ping=True,
+    pool_recycle=1800,
 )
 # ---------------------------------------------------------------------
 # SESSION

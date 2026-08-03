@@ -15,6 +15,17 @@ class FileSyncService:
     def __init__(self, db: Session):
         self.repo = FileRepository(db)
 
+    EXCLUDED_DIR_NAMES = {
+        "node_modules",
+        ".git",
+        "venv",
+        ".venv",
+        "__pycache__",
+        ".next",
+        "dist",
+        "build",
+    }
+
     def sync_execution_files(
         self, user_id: int, execution_id: int, workspace: Path
     ) -> list[GeneratedFile]:
@@ -25,6 +36,9 @@ class FileSyncService:
                 continue
 
             relative = path.relative_to(workspace)
+
+            if any(part in self.EXCLUDED_DIR_NAMES for part in relative.parts):
+                continue
             data = path.read_bytes()
 
             storage_key = storage_service.build_key(
@@ -34,22 +48,28 @@ class FileSyncService:
             )
 
             # Skip re-upload if this exact file was already synced
-            existing = self.repo.get_by_storage_key(storage_key)
-            if existing:
-                continue
+            try:
+                # Skip re-upload if this exact file was already synced
+                existing = self.repo.get_by_storage_key(storage_key)
+                if existing:
+                    continue
 
-            storage_service.upload(storage_key, data)
+                storage_service.upload(storage_key, data)
 
-            file_record = GeneratedFile(
-                user_id=user_id,
-                execution_id=execution_id,
-                filename=str(relative),
-                storage_key=storage_key,
-                content_type=None,
-                size_bytes=len(data),
-                checksum=storage_service.compute_checksum(data),
-            )
+                file_record = GeneratedFile(
+                    user_id=user_id,
+                    execution_id=execution_id,
+                    filename=str(relative),
+                    storage_key=storage_key,
+                    content_type=None,
+                    size_bytes=len(data),
+                    checksum=storage_service.compute_checksum(data),
+                )
 
-            synced.append(self.repo.create(file_record))
+                synced.append(self.repo.create(file_record))
+
+            except Exception:
+                self.repo.db.rollback()
+                raise
 
         return synced

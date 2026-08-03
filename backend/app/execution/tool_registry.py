@@ -5,7 +5,7 @@ from app.services.docker_terminal_service import DockerTerminalService
 from app.tools.file_tool import FileTool
 from app.tools.browser_tool import BrowserTool
 
-
+UI_EXTENSIONS = {".html", ".css", ".jsx", ".tsx", ".vue", ".svelte", ".scss"}
 class ToolRegistry:
     """
     Maps plan actions to executable tool handlers.
@@ -108,15 +108,7 @@ class ToolRegistry:
         return handlers.get(step.action)
 
     def _list_all_project_files(self) -> list[str]:
-        """
-        Recursively list every file currently in the workspace,
-        so file-generation prompts know exact sibling paths/names.
-        """
-        files = []
-        for path in self.context.workspace.rglob("*"):
-            if path.is_file():
-                files.append(str(path.relative_to(self.context.workspace)))
-        return files
+        return list(self.context.planned_files or [])
 
     def _get_related_files_content(
         self,
@@ -124,8 +116,9 @@ class ToolRegistry:
     ) -> dict[str, str]:
         """
         Pull in content of key sibling files (package.json in the
-        same directory, and index.html if generating JS/CSS) so the
-        model stays consistent with existing names/exports/IDs.
+        same directory, index.html if generating JS/CSS, and
+        DESIGN.md if generating any UI file) so the model stays
+        consistent with existing names/exports/IDs and design intent.
         """
         from pathlib import Path
 
@@ -136,6 +129,18 @@ class ToolRegistry:
             target_dir / "package.json",
             target_dir / "index.html",
         ]
+
+        is_ui_file = any(relative_path.endswith(ext) for ext in UI_EXTENSIONS)
+
+        if is_ui_file:
+            # DESIGN.md may live in the target dir or any parent up to
+            # the project root, so walk upward until we find it.
+            search_dir = target_dir
+            while True:
+                candidates.append(search_dir / "DESIGN.md")
+                if search_dir == search_dir.parent or str(search_dir) in ("", "."):
+                    break
+                search_dir = search_dir.parent
 
         for candidate in candidates:
             candidate_str = str(candidate)

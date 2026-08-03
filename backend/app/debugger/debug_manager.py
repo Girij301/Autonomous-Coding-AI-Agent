@@ -27,6 +27,19 @@ class DebugManager:
         self.debug_agent = debug_agent or DebugAgent()
         self.patch_applier = patch_applier or PatchApplier()
 
+    def _read_log_excerpt(
+        self,
+        cwd: str | None,
+        workspace: Path,
+        max_chars: int = 4000,
+    ) -> str:
+        """Read server.log from the failed step's working directory, if present."""
+        log_path = (workspace / cwd / "server.log") if cwd else (workspace / "server.log")
+        if log_path.exists():
+            text = log_path.read_text(encoding="utf-8", errors="ignore")
+            return text[-max_chars:]
+        return ""
+
     def debug(
         self,
         result: StepResult | ValidationResult,
@@ -58,28 +71,47 @@ class DebugManager:
         else:
             failure = result.model_dump()
 
+        if step is not None and step.action.value == "run_terminal":
+            failure["failed_command"] = step.parameters.get("command")
+            failure["cwd"] = step.parameters.get("cwd")
+
         file_tool = FileTool(workspace=workspace)
 
         workspace_snapshot: list[dict] = []
 
-        for item in file_tool.list_directory():
-            if item["type"] == "file":
-                workspace_snapshot.append(
-                    {
-                        "path": item["path"],
-                        "content": file_tool.read_file(item["path"]),
-                    }
-                )
+        def _walk(dir_path: Path):
+            for entry in dir_path.iterdir():
+                if entry.name in ("node_modules", ".git", "__pycache__", ".next"):
+                    continue
+                if entry.is_dir():
+                    yield from _walk(entry)
+                elif entry.is_file():
+                    yield entry
+
+        for path in _walk(workspace):
+            relative_path = str(path.relative_to(workspace))
+            try:
+                content = path.read_text(encoding="utf-8", errors="ignore")
+            except (UnicodeDecodeError, OSError):
+                continue
+            workspace_snapshot.append(
+                {
+                    "path": relative_path,
+                    "content": content[:3000],
+                }
+            )
+
+        cwd = step.parameters.get("cwd") if step is not None else None
+        log_excerpt = self._read_log_excerpt(cwd=cwd, workspace=workspace)
 
         suggestion = self.debug_agent.analyze(
             failure=failure,
             history=history,
             workspace_snapshot=workspace_snapshot,
+            log_excerpt=log_excerpt,
         )
 
         logger.info("Debug Suggestion | " f"Summary={suggestion.summary}")
-
-        cwd = step.parameters.get("cwd") if step is not None else None
 
         self.patch_applier.apply(
             suggestion=suggestion,
@@ -89,8 +121,13 @@ class DebugManager:
         self.patch_applier.apply_dependency_patches(
             suggestion=suggestion,
             container=container,
-            
         )
+
+        if suggestion.files and cwd:
+            self.patch_applier.restart_dev_server(
+                cwd=cwd,
+                container=container,
+            )
         if (
             not suggestion.files
             and not suggestion.commands

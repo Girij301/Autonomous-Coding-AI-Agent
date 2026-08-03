@@ -7,6 +7,7 @@ class FailureCategory(str, Enum):
     FILESYSTEM = "filesystem"
     TERMINAL = "terminal"
     VALIDATION = "validation"
+    TIMEOUT = "timeout"
     UNKNOWN = "unknown"
 
 

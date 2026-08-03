@@ -110,6 +110,13 @@ Failure Details:
 
 Execution History:
 {history}
+
 Workspace Files:
 {workspace_snapshot}
+
+Relevant Log Output (read from server.log or similar log files in the
+failed command's working directory — this often contains the REAL
+underlying error, distinct from the generic timeout/status message
+shown above in Failure Details):
+{log_excerpt}
 """

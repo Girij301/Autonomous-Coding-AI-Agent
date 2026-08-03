@@ -24,15 +24,13 @@ class DebugAgent:
         failure: dict,
         history: list,
         workspace_snapshot: list,
+        log_excerpt: str = "",
     ) -> DebugSuggestion:
-        """
-        Analyze a failed execution and return
-        an AI-generated debugging suggestion.
-        """
         prompt = DEBUG_PROMPT.format(
             failure=json.dumps(failure, indent=2),
             history=json.dumps(history, indent=2),
             workspace_snapshot=json.dumps(workspace_snapshot, indent=2),
+            log_excerpt=log_excerpt or "(no log file found)",
         )
 
         logger.info("Sending failure to Gemini Debug Agent...")

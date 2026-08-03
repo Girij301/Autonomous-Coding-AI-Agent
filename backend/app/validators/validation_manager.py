@@ -41,13 +41,14 @@ class ValidationManager:
         results: list[ValidationResult] = []
 
         for validator in self.validators:
-            result = validator.validate(context)
+            validator_results = validator.validate(context)
 
-            logger.info(
-                "Validation | " f"{result.validator} | " f"Success={result.success}"
-            )
+            for result in validator_results:
+                logger.info(
+                    "Validation | " f"{result.validator} | " f"Success={result.success}"
+                )
 
-            results.append(result)
+                results.append(result)
 
         return results
 

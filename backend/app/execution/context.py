@@ -30,3 +30,9 @@ class ExecutionContext:
     # Persistent Docker container used during
     # the lifetime of this execution.
     container: ExecutionContainer | None = None
+
+    # Every relative_path referenced across the whole plan
+    # (create_file/write_file/append_file), known upfront so
+    # file-generation prompts can reference correct sibling
+    # paths/names even before those files exist on disk.
+    planned_files: list[str] = None

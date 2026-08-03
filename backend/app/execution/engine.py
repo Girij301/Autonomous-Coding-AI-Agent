@@ -127,6 +127,17 @@ class ExecutionEngine:
                 execution=None,
             )
 
+        context.planned_files = [
+            step.parameters["relative_path"]
+            for step in plan
+            if step.action in (
+                ActionType.CREATE_FILE,
+                ActionType.WRITE_FILE,
+                ActionType.APPEND_FILE,
+            )
+            and "relative_path" in step.parameters
+        ]
+
         docker_manager = DockerManager()
 
         container = ExecutionContainer(
@@ -161,46 +172,67 @@ class ExecutionEngine:
                 total_steps=len(plan),
             )
 
-            needs_browser = any(step.action == ActionType.BROWSE_PAGE for step in plan)
-            
-            if needs_browser:
-                logger.info("Plan requires browser automation. Installing Playwright...")
-            
-                install_result = container.execute(
-                    "pip install playwright && playwright install --with-deps chromium",
-                    cwd=None,
-                    timeout=220,
+            needs_browser = any(
+                step.action in (
+                    ActionType.BROWSE_PAGE,
+                    ActionType.BROWSER_CLICK,
+                    ActionType.BROWSER_FILL,
                 )
-            
-                if install_result.exit_code != 0:
-                    logger.error(
-                        "Failed to install Playwright in sandbox: %s",
-                        install_result.stderr,
+                for step in plan
+            )
+
+            if needs_browser:
+                check_result = container.execute(
+                    "python -c \"import playwright; print('ok')\"",
+                    cwd=None,
+                    timeout=15,
+                )
+
+                if check_result.exit_code != 0:
+                    logger.info(
+                        "Playwright not found in sandbox image — installing "
+                        "(this image should be rebuilt with Playwright baked in)."
                     )
-            
-                    if self.persistence_service is not None and context.execution is not None:
-                        self.persistence_service.complete_execution(
-                            execution=context.execution,
+
+                    install_result = container.execute(
+                        "pip install playwright && playwright install --with-deps chromium",
+                        cwd=None,
+                        timeout=220,
+                    )
+
+                    if install_result.exit_code != 0:
+                        logger.error(
+                            "Failed to install Playwright in sandbox: %s",
+                            install_result.stderr,
+                        )
+
+                        if self.persistence_service is not None and context.execution is not None:
+                            self.persistence_service.complete_execution(
+                                execution=context.execution,
+                                success=False,
+                            )
+
+                        self._set_plan_status(context, "failed")
+                        self._sync_files(context)
+
+                        self.events.execution_finished(
+                            context=context,
                             success=False,
-                    )
+                            execution=None,
+                        )
 
-                    self._set_plan_status(context, "failed")
+                        return self._build_result(
+                            success=False,
+                            memory=memory,
+                            context=context,
+                        )
 
-                    self._sync_files(context)
+                    logger.info("Playwright installed successfully.")
+                else:
+                    logger.info("Playwright already present in sandbox image.")
 
-                    self.events.execution_finished(
-                        context=context,
-                        success=False,
-                        execution=None,
-                    )
-            
-                    return self._build_result(
-                        success=False,
-                        memory=memory,
-                        context=context,
-                    )
-            
-                logger.info("Playwright installed successfully.")
+            last_server_start_command: str | None = None
+            last_server_start_cwd: str | None = None
 
             for step in plan:
 
@@ -240,6 +272,13 @@ class ExecutionEngine:
                     )
 
                     if result.status == ExecutionStatus.SUCCESS:
+                        if (
+                            step.action == ActionType.RUN_TERMINAL
+                            and "&" in step.parameters.get("command", "")
+                            and "server.log" in step.parameters.get("command", "")
+                        ):
+                            last_server_start_command = step.parameters["command"]
+                            last_server_start_cwd = step.parameters.get("cwd")
                         break
 
                     analysis = self.failure_analyzer.analyze(result)
@@ -401,6 +440,32 @@ class ExecutionEngine:
                         success=True,
                     )
 
+                    if last_server_start_command is not None:
+                        logger.info(
+                            "Restarting dev server after AI patch to pick up "
+                            "file changes (process may be stuck in a crash loop)."
+                        )
+                        try:
+                            context.container.execute(
+                                "pkill -f 'next dev' ; pkill -f 'npm run dev' ; "
+                                "pkill -f 'vite' ; pkill -f 'python -m http.server' ; "
+                                "true",
+                                cwd=None,
+                                timeout=15,
+                            )
+                            import time as _time
+                            _time.sleep(2)
+                            context.container.execute(
+                                last_server_start_command,
+                                cwd=last_server_start_cwd,
+                                timeout=15,
+                            )
+                        except Exception:
+                            logger.exception(
+                                "Failed to restart dev server after AI patch; "
+                                "proceeding to retry anyway."
+                            )
+
                     logger.info("Retrying step after AI patch...")
 
                     memory.reset_retry()
@@ -506,10 +571,20 @@ class ExecutionEngine:
                     self.persistence_service is not None
                     and context.execution is not None
                 ):
-                    self.persistence_service.complete_execution(
-                        execution=context.execution,
-                        success=False,
-                    )
+                    try:
+                        self.persistence_service.complete_execution(
+                            execution=context.execution,
+                            success=False,
+                        )
+                    except Exception:
+                        logger.exception(
+                            "Failed to persist execution failure; "
+                            "rolling back session and continuing cleanup."
+                        )
+                        try:
+                            self.persistence_service.execution_repository.db.rollback()
+                        except Exception:
+                            pass
 
                     summary = self._build_result(
                         success=False,

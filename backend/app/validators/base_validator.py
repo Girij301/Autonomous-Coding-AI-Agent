@@ -13,5 +13,5 @@ class BaseValidator(ABC):
     def validate(
         self,
         context: ExecutionContext,
-    ) -> ValidationResult:
+    ) -> list[ValidationResult]:
         pass

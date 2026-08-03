@@ -9,4 +9,7 @@ RUN apt-get update && \
 
 RUN pip install --no-cache-dir ruff
 
+RUN pip install --no-cache-dir playwright && \
+    playwright install --with-deps chromium
+
 WORKDIR /workspace

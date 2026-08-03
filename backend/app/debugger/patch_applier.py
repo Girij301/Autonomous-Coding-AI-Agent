@@ -68,9 +68,31 @@ class PatchApplier:
         command = updated_parameters.get("command")
 
         if command:
+            matched = False
             for patch in suggestion.commands:
-                if patch.old == command:
+                old = (patch.old or "").strip()
+                if not old:
+                    continue
+                if old == command:
                     updated_parameters["command"] = patch.new
+                    logger.info(
+                        "Command patch applied (exact match): %s -> %s",
+                        old, patch.new,
+                    )
+                    matched = True
+                    break
+                elif old in command:
+                    updated_parameters["command"] = command.replace(old, patch.new)
+                    logger.info(
+                        "Command patch applied (partial match): %s -> %s",
+                        command, updated_parameters["command"],
+                    )
+                    matched = True
+                    break
+            if not matched and suggestion.commands:
+                logger.warning(
+                    "No command patch matched failed command: %s", command
+                )
 
         # Remove invalid parameter for append_file
         if step.action.value == "append_file" and "goal" in updated_parameters:
@@ -115,3 +137,28 @@ class PatchApplier:
                     dep.package,
                     getattr(result, "stderr", ""),
                 )
+
+    def restart_dev_server(
+        self,
+        cwd: str,
+        container,
+        start_command: str = "npm run dev",
+    ) -> None:
+        """
+        Kill any running dev server process for this project and
+        restart it, so file patches take effect immediately instead
+        of relying on Docker bind-mount hot-reload.
+        """
+        if container is None or not cwd:
+            return
+
+        logger.info("Restarting dev server in %s after patch...", cwd)
+
+        kill_cmd = (
+            "kill -9 $(ps aux | grep '[n]ode' | awk '{print $2}') 2>/dev/null; "
+            "true"
+        )
+        container.execute(kill_cmd, cwd=None, timeout=15)
+
+        restart_cmd = f"setsid {start_command} > server.log 2>&1 &"
+        container.execute(restart_cmd, cwd=cwd, timeout=15)

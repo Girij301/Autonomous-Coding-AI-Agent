@@ -97,6 +97,47 @@ class FailureAnalyzer:
                 reason=(stderr or error or "Terminal error."),
             )
 
+        # Browser/status-check failures (e.g. dev server not ready in time)
+        if action == ActionType.BROWSER_CHECK_STATUS.value:
+            stderr = output.get("stderr", "") or ""
+            error = output.get("error", "") or ""
+
+            combined_output = f"{stderr}\n{error}".lower()
+
+            if "did not respond in time" in combined_output:
+                return FailureAnalysis(
+                    category=FailureCategory.TIMEOUT,
+                    retryable=True,
+                    reason=(
+                        stderr
+                        or error
+                        or "Server did not respond within the check window."
+                    ),
+                )
+
+            return FailureAnalysis(
+                category=FailureCategory.TIMEOUT,
+                retryable=True,
+                reason=(stderr or error or "Status check failed."),
+            )
+        
+        # Unknown failures
+        # Bind-mount / permission-masquerading-as-missing-module failures
+        stdout = output.get("stdout", "") or ""
+        stderr = output.get("stderr", "") or ""
+        error = output.get("error", "") or ""
+        combined_all = f"{stdout}\n{stderr}\n{error}".lower()
+
+        if "module not found" in combined_all and "can't resolve" in combined_all:
+            return FailureAnalysis(
+                category=FailureCategory.FILESYSTEM,
+                retryable=True,
+                reason=(
+                    "Module reported missing despite file existing on disk — "
+                    "likely a workspace permission issue. Retrying after chmod."
+                ),
+            )
+
         # Unknown failures
         return FailureAnalysis(
             category=FailureCategory.UNKNOWN,
