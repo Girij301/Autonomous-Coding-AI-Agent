@@ -14,9 +14,9 @@ from app.repositories.validation_repository import ValidationRepository
 from app.schemas.execution import ExecutionResult
 from app.schemas.planner import PlanStep
 from app.services.execution_persistence_service import ExecutionPersistenceService
-from app.services.file_sync_service import FileSyncService
 from sqlalchemy.orm import Session
 from app.utils.path_utils import slugify_task
+
 
 class ExecutionService:
 

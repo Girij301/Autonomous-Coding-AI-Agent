@@ -9,7 +9,6 @@ from app.schemas.execution import StepResult
 from app.schemas.failure import FailureAnalysis
 from app.schemas.planner import PlanStep
 from app.schemas.validation import ValidationResult
-from app.tools.file_tool import FileTool
 
 
 class DebugManager:
@@ -34,7 +33,9 @@ class DebugManager:
         max_chars: int = 4000,
     ) -> str:
         """Read server.log from the failed step's working directory, if present."""
-        log_path = (workspace / cwd / "server.log") if cwd else (workspace / "server.log")
+        log_path = (
+            (workspace / cwd / "server.log") if cwd else (workspace / "server.log")
+        )
         if log_path.exists():
             text = log_path.read_text(encoding="utf-8", errors="ignore")
             return text[-max_chars:]
@@ -75,7 +76,7 @@ class DebugManager:
             failure["failed_command"] = step.parameters.get("command")
             failure["cwd"] = step.parameters.get("cwd")
 
-        file_tool = FileTool(workspace=workspace)
+        # file_tool = FileTool(workspace=workspace)
 
         workspace_snapshot: list[dict] = []
 
@@ -156,6 +157,5 @@ class DebugManager:
                 suggestion=suggestion,
                 step=step,
             )
-
 
         return analysis, suggestion, patched_step

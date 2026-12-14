@@ -17,3 +17,12 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(APIResponse):
     pass
+
+
+class ChatHistoryMessage(BaseModel):
+    role: str
+    content: str
+
+
+class ChatHistoryResponse(APIResponse):
+    pass

@@ -120,7 +120,7 @@ class FailureAnalyzer:
                 retryable=True,
                 reason=(stderr or error or "Status check failed."),
             )
-        
+
         # Unknown failures
         # Bind-mount / permission-masquerading-as-missing-module failures
         stdout = output.get("stdout", "") or ""

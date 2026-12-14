@@ -5,7 +5,10 @@ import {
   MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
 } from "lucide-react";
+
+import { useNavigate } from "react-router-dom";
 
 import { useWorkspaceStore } from "@/store";
 
@@ -80,8 +83,14 @@ function SidebarButton({
 
 export function WorkspaceSidebar() {
   const { layout, setSelectedView, toggleSidebar } = useWorkspaceStore();
+  const navigate = useNavigate();
 
   const collapsed = layout.sidebarCollapsed;
+
+  function handleNewChat() {
+    const newId = crypto.randomUUID();
+    navigate(`/workspace/${newId}`);
+  }
 
   return (
     <aside
@@ -145,6 +154,38 @@ export function WorkspaceSidebar() {
           </>
         )}
       </div>
+      
+      {/*NewChat*/}
+      <button
+        type="button"
+        onClick={handleNewChat}
+        title="New Chat"
+        className={`
+          mb-3
+          flex
+          w-full
+          shrink-0
+          items-center
+          rounded-xl
+          border
+          border-cyan-500/20
+          bg-cyan-500/10
+          text-cyan-300
+          transition-all
+          duration-200
+          hover:border-cyan-500/40
+          hover:bg-cyan-500/20
+          ${collapsed ? "justify-center px-0 py-3" : "gap-3 px-3 py-3"}
+        `}
+      >
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15">
+          <Plus className="h-4 w-4" />
+        </div>
+
+        {!collapsed && (
+          <span className="flex-1 text-left text-sm font-medium">New Chat</span>
+        )}
+      </button>
 
       {/* Navigation */}
       <div

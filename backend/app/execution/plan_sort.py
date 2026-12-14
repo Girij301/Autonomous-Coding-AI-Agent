@@ -28,9 +28,7 @@ def topological_sort(plan: list[PlanStep]) -> list[PlanStep]:
                     f"Step {step.step} depends on unknown step {dep}."
                 )
             if dep == step.step:
-                raise PlanDependencyError(
-                    f"Step {step.step} cannot depend on itself."
-                )
+                raise PlanDependencyError(f"Step {step.step} cannot depend on itself.")
 
     WHITE, GRAY, BLACK = 0, 1, 2
     color = {step.step: WHITE for step in plan}
@@ -44,9 +42,7 @@ def topological_sort(plan: list[PlanStep]) -> list[PlanStep]:
 
             if color[dep] == GRAY:
                 cycle = " -> ".join(str(n) for n in path + [dep])
-                raise PlanDependencyError(
-                    f"Dependency cycle detected: {cycle}"
-                )
+                raise PlanDependencyError(f"Dependency cycle detected: {cycle}")
 
             if color[dep] == WHITE:
                 visit(dep_step, path + [dep])

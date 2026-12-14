@@ -1,5 +1,13 @@
 import sys
 from pathlib import Path
+import pytest
+
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+from app.core.database import Base, get_db
+from app.main import app
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 
 # Add backend/ to Python import path
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -7,13 +15,6 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-
-from app.core.database import Base, get_db
-from app.main import app
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
 # In-memory SQLite database for tests
 TEST_DATABASE_URL = "sqlite://"
@@ -50,9 +51,6 @@ app.dependency_overrides[get_db] = override_get_db
 
 def override_session_local():
     return TestingSessionLocal()
-
-
-import pytest
 
 
 @pytest.fixture

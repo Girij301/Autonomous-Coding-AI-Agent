@@ -153,7 +153,9 @@ class PlannerService:
         steps.append(screenshot_step)
         plan["plan"] = steps
 
-        logger.info("Appended missing screenshot step after step %s.", next_step_number - 1)
+        logger.info(
+            "Appended missing screenshot step after step %s.", next_step_number - 1
+        )
 
         return plan
 
@@ -161,7 +163,10 @@ class PlannerService:
         steps = plan.get("plan", [])
 
         has_readme = any(
-            step.get("parameters", {}).get("relative_path", "").lower().endswith("readme.md")
+            step.get("parameters", {})
+            .get("relative_path", "")
+            .lower()
+            .endswith("readme.md")
             for step in steps
         )
 
@@ -181,7 +186,8 @@ class PlannerService:
             (
                 i
                 for i, s in enumerate(steps)
-                if s.get("action") in ("run_terminal", "browser_check_status", "browse_page")
+                if s.get("action")
+                in ("run_terminal", "browser_check_status", "browse_page")
             ),
             len(steps),
         )
@@ -215,6 +221,8 @@ class PlannerService:
 
         plan["plan"] = steps
 
-        logger.info("Appended missing README.md steps before step %s.", insert_index + 1)
+        logger.info(
+            "Appended missing README.md steps before step %s.", insert_index + 1
+        )
 
         return plan

@@ -10,6 +10,7 @@ import type { ExecutionEvent } from "@/services/execution";
 
 interface ExecutionStore {
   state: ExecutionState;
+  executionId: string | null;
 
   setState: (state: ExecutionState) => void;
 
@@ -23,12 +24,15 @@ interface ExecutionStore {
     execution: ExecutionState["execution"],
   ) => void;
 
+  setExecutionId: (id: string | null) => void;
+
   reset: () => void;
 }
 
 export const useExecutionStore =
   create<ExecutionStore>((set, get) => ({
     state: initialExecutionState,
+    executionId: null,
 
     setState: (state) =>
       set({
@@ -67,8 +71,14 @@ export const useExecutionStore =
         },
       })),
 
-    reset: () =>
+    setExecutionId: (id) =>
       set({
-        state: initialExecutionState,
+        executionId: id,
       }),
+
+    reset: () =>
+      set((store) => ({
+        state: initialExecutionState,
+        executionId: store.executionId,
+      })),
   }));

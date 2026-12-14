@@ -50,6 +50,14 @@ class PlanRepository:
 
         return plan
 
+    def get_by_session(self, session_id: str) -> Plan | None:
+        return (
+            self.db.query(Plan)
+            .filter(Plan.session_id == session_id)
+            .order_by(Plan.id.desc())
+            .first()
+        )
+
     def approve(self, plan_id: int) -> Plan:
         plan = self.get_by_id_or_404(plan_id)
 

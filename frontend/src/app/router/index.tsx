@@ -20,7 +20,7 @@ export function AppRouter() {
         <Route path="/sign-up/*" element={<SignUpPage />} />
 
         <Route
-          path="/workspace"
+          path="/workspace/:sessionId?"
           element={
             <ProtectedRoute>
               <WorkspacePage />

@@ -4,6 +4,7 @@ import type { ChatMessage } from "@/services/chat";
 
 import { PlannerService } from "@/services/planner";
 import type { ClarificationQuestion } from "@/services/planner";
+import { ChatService } from "@/services/chat";
 
 export function useChat(
   sessionId: string,
@@ -67,6 +68,21 @@ export function useChat(
     ]);
 
     onPlanReady(response.data.enriched_task ?? task);
+  }
+
+  async function hydrate() {
+    try {
+      const history = await ChatService.getHistory(sessionId);
+
+      setMessages(
+        history.map((m) => ({
+          role: m.role,
+          content: m.content,
+        })),
+      );
+    } catch (error) {
+      console.error("Failed to load chat history:", error);
+    }
   }
 
   async function sendMessage(content: string) {
@@ -151,5 +167,6 @@ export function useChat(
     loading,
     sendMessage,
     answerActiveQuestion,
+    hydrate,
   };
 }

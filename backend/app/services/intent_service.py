@@ -18,9 +18,7 @@ class IntentService:
         answers: dict[str, str] | None = None,
     ) -> IntentCheckResponse:
 
-        answers_text = (
-            json.dumps(answers, indent=2) if answers else "None provided."
-        )
+        answers_text = json.dumps(answers, indent=2) if answers else "None provided."
 
         prompt = INTENT_CHECK_PROMPT.replace("{task}", task).replace(
             "{answers}", answers_text

@@ -46,7 +46,9 @@ class ExecutionRepository:
         )
         return [r[0] for r in rows]
 
-    def get_by_workspace_path_for_user(self, workspace_path: str, user_id: int) -> Execution | None:
+    def get_by_workspace_path_for_user(
+        self, workspace_path: str, user_id: int
+    ) -> Execution | None:
         return (
             self.db.query(Execution)
             .filter(
@@ -56,7 +58,9 @@ class ExecutionRepository:
             .first()
         )
 
-    def get_by_session_id_for_user(self, session_id: str, user_id: int) -> Execution | None:
+    def get_by_session_id_for_user(
+        self, session_id: str, user_id: int
+    ) -> Execution | None:
         return (
             self.db.query(Execution)
             .filter(Execution.session_id == session_id, Execution.user_id == user_id)

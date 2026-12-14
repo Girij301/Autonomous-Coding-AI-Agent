@@ -67,3 +67,10 @@ export interface IntentCheckResponse {
   data: IntentCheckData;
   error: string | null;
 }
+
+export interface PlanBySessionResponse {
+  success: boolean;
+  message: string;
+  data: PlannerData | null;
+  error: string | null;
+}

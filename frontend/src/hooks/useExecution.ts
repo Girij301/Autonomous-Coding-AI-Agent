@@ -15,7 +15,7 @@ let activeWebsocket: ExecutionWebSocketService | null = null;
 let activeSessionId: string | null = null;
 
 export function useExecution() {
-  const { state, dispatch, reset, setConnected, setError, setExecution } =
+  const { state, dispatch, reset, setConnected, setError, setExecution, setState } =
     useExecutionStore();
 
   const { refreshExplorer } = useWorkspaceStore();
@@ -98,7 +98,7 @@ export function useExecution() {
                   session_id: result.session_id,
                   plan_id: result.plan_id,
                   status: result.status,
-                  workspace: "",
+                  workspace: result.workspace ?? "",
                   total_steps: result.total_steps,
                   successful_steps: result.successful_steps,
                   failed_steps: result.failed_steps,
@@ -160,6 +160,71 @@ export function useExecution() {
     }
   }
 
+  async function hydrate(sessionId: string) {
+    try {
+      const result = await ExecutionService.getBySession(sessionId);
+
+      const steps = await ExecutionService.getSteps(result.id);
+
+      setState({
+        ...state,
+        loading: result.status === "RUNNING" || result.status === "PENDING",
+        execution: {
+          execution_id: result.id,
+          session_id: result.session_id,
+          plan_id: result.plan_id,
+          status: result.status,
+          workspace: result.workspace ?? "",
+          total_steps: result.total_steps,
+          successful_steps: result.successful_steps,
+          failed_steps: result.failed_steps,
+          retry_count: result.retry_count,
+          debug_count: result.debug_count,
+          validation_count: result.validation_count,
+          duration_ms: result.duration_ms,
+          started_at: result.started_at,
+          completed_at: result.completed_at,
+        },
+        steps: steps.map((s) => ({
+          step_number: s.step_index,
+          description: s.description,
+          status:
+            s.status === "SUCCESS"
+              ? "success"
+              : s.status === "FAILED"
+                ? "failed"
+                : "pending",
+          message: s.error ?? undefined,
+          output: s.output ? { raw: s.output } : null,
+        })),
+        totalSteps: result.total_steps,
+        completedSteps: result.successful_steps + result.failed_steps,
+        successfulSteps: result.successful_steps,
+        failedSteps: result.failed_steps,
+        hasFailed: result.failed_steps > 0,
+        currentPhase:
+          result.status === "SUCCESS"
+            ? "Completed"
+            : result.status === "FAILED"
+              ? "Failed"
+              : "Executing",
+        executionPhase:
+          result.status === "SUCCESS"
+            ? "completed"
+            : result.status === "FAILED"
+              ? "failed"
+              : "running",
+      });
+
+      if (result.status === "RUNNING" || result.status === "PENDING") {
+        connect(sessionId);
+      }
+    } catch (error) {
+      console.error(error);
+      setError("Failed to load execution.");
+    }
+  }
+
   return {
     loading: state.loading,
     connected: state.connected,
@@ -182,5 +247,6 @@ export function useExecution() {
     timeline: state.timeline,
     execute,
     setExecution,
+    hydrate,
   };
 }

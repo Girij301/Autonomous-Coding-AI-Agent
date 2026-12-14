@@ -6,6 +6,8 @@ from app.tools.file_tool import FileTool
 from app.tools.browser_tool import BrowserTool
 
 UI_EXTENSIONS = {".html", ".css", ".jsx", ".tsx", ".vue", ".svelte", ".scss"}
+
+
 class ToolRegistry:
     """
     Maps plan actions to executable tool handlers.

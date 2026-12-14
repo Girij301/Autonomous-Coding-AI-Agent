@@ -77,7 +77,8 @@ class PatchApplier:
                     updated_parameters["command"] = patch.new
                     logger.info(
                         "Command patch applied (exact match): %s -> %s",
-                        old, patch.new,
+                        old,
+                        patch.new,
                     )
                     matched = True
                     break
@@ -85,14 +86,13 @@ class PatchApplier:
                     updated_parameters["command"] = command.replace(old, patch.new)
                     logger.info(
                         "Command patch applied (partial match): %s -> %s",
-                        command, updated_parameters["command"],
+                        command,
+                        updated_parameters["command"],
                     )
                     matched = True
                     break
             if not matched and suggestion.commands:
-                logger.warning(
-                    "No command patch matched failed command: %s", command
-                )
+                logger.warning("No command patch matched failed command: %s", command)
 
         # Remove invalid parameter for append_file
         if step.action.value == "append_file" and "goal" in updated_parameters:
@@ -155,8 +155,7 @@ class PatchApplier:
         logger.info("Restarting dev server in %s after patch...", cwd)
 
         kill_cmd = (
-            "kill -9 $(ps aux | grep '[n]ode' | awk '{print $2}') 2>/dev/null; "
-            "true"
+            "kill -9 $(ps aux | grep '[n]ode' | awk '{print $2}') 2>/dev/null; " "true"
         )
         container.execute(kill_cmd, cwd=None, timeout=15)
 

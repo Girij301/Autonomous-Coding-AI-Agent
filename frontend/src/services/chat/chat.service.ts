@@ -3,6 +3,8 @@ import { api } from "@/services/api";
 import type {
   ChatRequest,
   ChatResponse,
+  ChatHistoryResponse,
+  ChatHistoryMessage,
 } from "./types";
 
 export class ChatService {
@@ -16,5 +18,13 @@ export class ChatService {
       );
 
     return data;
+  }
+
+  static async getHistory(sessionId: string): Promise<ChatHistoryMessage[]> {
+    const { data } = await api.get<ChatHistoryResponse>(
+      `/chat/${sessionId}`,
+    );
+
+    return data.data.messages;
   }
 }

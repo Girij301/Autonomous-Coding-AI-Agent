@@ -1,7 +1,6 @@
 from app.execution.context import ExecutionContext
 from app.tools.terminal_tool import TerminalTool
 
-
 SLOW_COMMAND_PATTERNS = (
     "npm install",
     "npm ci",

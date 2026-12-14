@@ -6,6 +6,8 @@ from app.services.memory import get_chat_history, save_message
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from app.schemas.base import APIResponse
+
 router = APIRouter()
 
 service = GeminiService()
@@ -115,4 +117,17 @@ def chat(
             "response": reply,
         },
         error=None,
+    )
+
+
+@router.get("/chat/{session_id}", response_model=APIResponse)
+def get_history(
+    session_id: str,
+    db: Session = Depends(get_db),
+):
+    history = get_chat_history(db=db, session_id=session_id)
+
+    return APIResponse(
+        message="History fetched successfully.",
+        data={"messages": history},
     )

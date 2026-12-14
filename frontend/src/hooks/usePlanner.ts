@@ -47,6 +47,28 @@ export function usePlanner() {
     }
   }
 
+  async function hydrate(sessionId: string) {
+    try {
+      const record = await PlannerService.getBySession(sessionId);
+
+      if (record) {
+        setPlan(record.plan);
+        setPlanId(record.plan_id);
+        setStatus(record.status);
+      } else {
+        setPlan([]);
+        setPlanId(null);
+        setStatus(null);
+      }
+    } catch (error) {
+      console.error("Failed to load plan:", error);
+
+      setPlan([]);
+      setPlanId(null);
+      setStatus(null);
+    }
+  }
+
   async function approvePlan() {
     if (planId === null) {
       return;
@@ -101,5 +123,6 @@ export function usePlanner() {
     createPlan,
     approvePlan,
     updatePlan,
+    hydrate,
   };
 }

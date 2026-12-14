@@ -33,7 +33,14 @@ class TerminalValidator(BaseValidator):
         if self.file_glob is None:
             return ["."]
 
-        excluded_dirs = {"node_modules", ".git", "__pycache__", ".next", "dist", "build"}
+        excluded_dirs = {
+            "node_modules",
+            ".git",
+            "__pycache__",
+            ".next",
+            "dist",
+            "build",
+        }
 
         matched_dirs: list[str] = []
 
@@ -88,7 +95,10 @@ class TerminalValidator(BaseValidator):
                 ValidationResult(
                     success=True,
                     validator=self.command,
-                    output={"skipped": True, "reason": f"No files matching '{self.file_glob}'"},
+                    output={
+                        "skipped": True,
+                        "reason": f"No files matching '{self.file_glob}'",
+                    },
                     message="Validation skipped (no relevant files).",
                 )
             ]
@@ -104,7 +114,9 @@ class TerminalValidator(BaseValidator):
 
             result = self._normalize_result(raw_result)
 
-            label = self.command if directory == "." else f"{self.command} ({directory})"
+            label = (
+                self.command if directory == "." else f"{self.command} ({directory})"
+            )
 
             results.append(
                 ValidationResult(
@@ -112,7 +124,9 @@ class TerminalValidator(BaseValidator):
                     validator=label,
                     output=result,
                     message=(
-                        "Validation passed." if result["success"] else "Validation failed."
+                        "Validation passed."
+                        if result["success"]
+                        else "Validation failed."
                     ),
                 )
             )

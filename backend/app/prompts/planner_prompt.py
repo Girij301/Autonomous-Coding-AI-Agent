@@ -292,8 +292,8 @@ PLANNING RULES
        prerequisites (e.g. Node.js version, Python version), the exact
        install command, the exact command to start the app, the URL/port
        to open in a browser, and how to stop the server.
-    This is NON-NEGOTIABLE — a plan with no README.md create_file/write_file
-    step pair is invalid.
+      This is NON-NEGOTIABLE — a plan with no README.md create_file/write_file
+      step pair is invalid.
 
 38. If the plan includes ANY file that renders UI (.html, .css, .jsx, .tsx,
     .vue, .svelte, or any component/page/style file), you MUST insert these
@@ -301,13 +301,11 @@ PLANNING RULES
     file is created or written:
     a) create_file for "<project_dir>/DESIGN.md"
     b) write_file for "<project_dir>/DESIGN.md" with a goal instructing the
-       model to produce a concrete design plan for THIS specific project:
-       a 4-6 color palette (named hex values), a type pairing (a display
-       font + body font, not system-ui defaults), a one-sentence layout/hero
-       concept appropriate to the subject matter, and ONE named signature
-       visual element the design will be built around.
-    This is NON-NEGOTIABLE for any project with a visual/UI surface.
-    A plan with UI files and no DESIGN.md step pair is invalid.
+        model to "Produce a project-specific design system for this subject
+        and audience." The goal MUST NOT name any specific colors, hex
+        values, fonts, or signature elements; the generation step chooses them.
+        This is NON-NEGOTIABLE for any project with a visual/UI surface.
+        A plan with UI files and no DESIGN.md step pair is invalid.
 
 39. Every write_file step for a UI file (.html, .css, .jsx, .tsx, .vue,
     .svelte, or any component/page/style file) MUST have a "goal" that
@@ -349,6 +347,17 @@ PLANNING RULES
     globals.css (or a CSS module) instead, matching the approach already
     established there. Never mix an unconfigured utility framework with
     plain CSS in the same project.
+
+43. Never name specific colors, hex values, fonts, or signature visual
+    elements anywhere in the plan. Design choices belong to the generation
+    step, not the planner.
+
+44. For plain HTML/CSS/JS projects with multiple pages: write DESIGN.md
+    first, then ALL .html pages, then script.js, and style.css LAST, so the
+    stylesheet is written after every class name exists. The style.css
+    write_file goal must say: "Style every class used in all HTML pages and
+    listed in DESIGN.md. Follow the palette, typography, and layout defined
+    in DESIGN.md."
 ----------------------------------------
 ----------------------------------------
 EXAMPLE

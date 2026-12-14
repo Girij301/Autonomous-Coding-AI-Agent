@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 def get_plan_repository(
     db: Session = Depends(get_db),
 ) -> PlanRepository:
-    
+
     return PlanRepository(db)
 
 

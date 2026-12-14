@@ -15,6 +15,7 @@ from app.schemas.execution import ExecutionStatus, ExecutionSummary
 from app.schemas.execution_status import StepExecutionStatus, StepStatus
 from app.utils.path_utils import slugify_task
 
+
 class ExecutionPersistenceService:
     """
     Coordinates persistence operations used by the

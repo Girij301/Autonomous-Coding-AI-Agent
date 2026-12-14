@@ -1,6 +1,3 @@
-from app.services.docker_terminal_service import DockerTerminalService
-
-
 class BrowserTool:
     """
     Runs Playwright scripts inside the sandbox container
@@ -23,6 +20,7 @@ class BrowserTool:
     ):
         if action == "screenshot":
             import time
+
             output_path = f"screenshots/screenshot_{int(time.time())}.png"
             script = self._screenshot_script(url, output_path=output_path)
         elif action == "get_text":
@@ -31,7 +29,6 @@ class BrowserTool:
             raise ValueError(f"Unsupported browser action: {action}")
 
         return self._run_script(context, script)
-
 
     def click(self, context, url: str, selector: str):
         script = (

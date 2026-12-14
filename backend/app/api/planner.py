@@ -83,6 +83,25 @@ def create_plan(request: PlannerRequest):
     )
 
 
+@router.get("/planner/by-session/{session_id}", response_model=APIResponse)
+def get_plan_by_session(
+    session_id: str,
+    repository: PlanRepository = Depends(get_plan_repository),
+):
+    plan_row = repository.get_by_session(session_id)
+
+    if plan_row is None:
+        return APIResponse(
+            message="No plan found for this session.",
+            data=None,
+        )
+
+    return APIResponse(
+        message="Plan fetched successfully.",
+        data=_to_record(plan_row),
+    )
+
+
 @router.get("/planner/{plan_id}", response_model=APIResponse)
 def get_plan(
     plan_id: int,

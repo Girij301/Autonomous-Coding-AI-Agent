@@ -5,6 +5,8 @@ import type {
   PlannerRequest,
   PlannerResponse,
   PlanUpdateRequest,
+  PlanBySessionResponse,
+  PlannerData,
 } from "./types";
 
 export class PlannerService {
@@ -44,5 +46,13 @@ export class PlannerService {
     );
 
     return response.data;
+  }
+
+  static async getBySession(sessionId: string): Promise<PlannerData | null> {
+    const response = await api.get<PlanBySessionResponse>(
+      `/planner/by-session/${sessionId}`,
+    );
+
+    return response.data.data;
   }
 }

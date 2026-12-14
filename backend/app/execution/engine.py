@@ -18,6 +18,7 @@ from app.services.execution_persistence_service import ExecutionPersistenceServi
 from app.schemas.planner import ActionType
 from app.services.file_sync_service import FileSyncService
 
+
 class ExecutionEngine:
     """
     Coordinates execution of an entire plan.
@@ -130,7 +131,8 @@ class ExecutionEngine:
         context.planned_files = [
             step.parameters["relative_path"]
             for step in plan
-            if step.action in (
+            if step.action
+            in (
                 ActionType.CREATE_FILE,
                 ActionType.WRITE_FILE,
                 ActionType.APPEND_FILE,
@@ -173,7 +175,8 @@ class ExecutionEngine:
             )
 
             needs_browser = any(
-                step.action in (
+                step.action
+                in (
                     ActionType.BROWSE_PAGE,
                     ActionType.BROWSER_CLICK,
                     ActionType.BROWSER_FILL,
@@ -206,7 +209,10 @@ class ExecutionEngine:
                             install_result.stderr,
                         )
 
-                        if self.persistence_service is not None and context.execution is not None:
+                        if (
+                            self.persistence_service is not None
+                            and context.execution is not None
+                        ):
                             self.persistence_service.complete_execution(
                                 execution=context.execution,
                                 success=False,
@@ -454,6 +460,7 @@ class ExecutionEngine:
                                 timeout=15,
                             )
                             import time as _time
+
                             _time.sleep(2)
                             context.container.execute(
                                 last_server_start_command,
@@ -469,7 +476,7 @@ class ExecutionEngine:
                     logger.info("Retrying step after AI patch...")
 
                     memory.reset_retry()
-                    ai_debugging = True
+                    #ai_debugging = True
 
             self.events.validation_started(
                 context=context,

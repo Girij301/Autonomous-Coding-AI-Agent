@@ -17,3 +17,17 @@ export interface ChatMessage {
   content: string;
   activeQuestion?: import("@/services/planner").ClarificationQuestion;
 }
+
+export interface ChatHistoryMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ChatHistoryResponse {
+  success: boolean;
+  message: string;
+  data: {
+    messages: ChatHistoryMessage[];
+  };
+  error: string | null;
+}

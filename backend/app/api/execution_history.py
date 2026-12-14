@@ -165,6 +165,7 @@ def get_debug_records(
 
     return history_service.get_debug_records(execution_id)
 
+
 @router.get(
     "/executions/by-session/{session_id}",
     response_model=ExecutionHistoryResponse,
@@ -175,7 +176,9 @@ def get_execution_by_session(
     current_user: User = Depends(get_current_user),
     history_service: ExecutionHistoryService = Depends(get_execution_history_service),
 ):
-    execution = history_service.get_execution_by_session(session_id, user_id=current_user.id)
+    execution = history_service.get_execution_by_session(
+        session_id, user_id=current_user.id
+    )
 
     if execution is None:
         raise HTTPException(status_code=404, detail="Execution not found.")

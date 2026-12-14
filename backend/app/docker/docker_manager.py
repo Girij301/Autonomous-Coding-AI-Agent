@@ -5,6 +5,8 @@ from pathlib import Path
 from time import perf_counter
 from typing import Optional
 
+
+import os
 import docker
 from app.core.config import settings
 from app.core.logger import logger
@@ -28,6 +30,7 @@ from docker.models.containers import Container
 from docker.models.images import Image
 
 import concurrent.futures
+
 
 class DockerManager:
     """
@@ -109,6 +112,16 @@ class DockerManager:
             config.workspace_container,
         )
 
+        tz = os.getenv("TZ", "Asia/Kolkata")
+        env = config.environment
+
+        if env is None:
+            env = {"TZ": tz}
+        elif isinstance(env, dict):
+            env = {"TZ": tz, **env}
+        else:
+            env = [f"TZ={tz}", *env]
+
         container = self.client.containers.create(
             image=config.image,
             command=command if command is not None else config.command,
@@ -123,7 +136,7 @@ class DockerManager:
                     "mode": "rw",
                 },
             },
-            environment=config.environment,
+            environment=env,
             network_disabled=config.network_disabled,
             detach=True,
             tty=config.tty,
@@ -343,7 +356,11 @@ class DockerManager:
 
             exec_id = self.client.api.exec_create(
                 container.id,
-                ["sh", "-c", f"chmod -R a+rwX /workspace 2>/dev/null; {background_command}"],
+                [
+                    "sh",
+                    "-c",
+                    f"chmod -R a+rwX /workspace 2>/dev/null; {background_command}",
+                ],
                 workdir=workdir,
                 stdout=True,
                 stderr=True,

@@ -1,4 +1,5 @@
-import { useMemo} from "react";
+import { useEffect, useState } from "react";
+import { useExecutionStore } from "@/store/execution.store";
 
 import { useWorkspaceStore } from "@/store";
 
@@ -15,34 +16,56 @@ import {
 import { workspaceContentVariants } from "./workspaceContentVariants";
 
 export function WorkspaceContent() {
-  const sessionId = useMemo(
-    () => crypto.randomUUID(),
-    []
-  );
+  const sessionId = useExecutionStore((store) => store.executionId);
 
   const planner = usePlanner();
 
   const { layout } = useWorkspaceStore();
 
-  const {
-    messages,
-    loading,
-    sendMessage,
-    answerActiveQuestion,
-  } = useChat(sessionId, (enrichedTask) => {
-    planner.createPlan(sessionId, enrichedTask);
+  const chat = useChat(sessionId as string, (enrichedTask) => {
+    planner.createPlan(sessionId as string, enrichedTask);
   });
 
+  const [switchingSession, setSwitchingSession] = useState(false);
+
+  useEffect(() => {
+    if (!sessionId) return;
+
+    let cancelled = false;
+
+    setSwitchingSession(true);
+
+    Promise.all([chat.hydrate(), planner.hydrate(sessionId)]).finally(() => {
+      if (!cancelled) {
+        setSwitchingSession(false);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId]);
+
+  if (!sessionId) {
+    return null;
+  }
 
   return (
-    <main className={workspaceContentVariants()}>
+    <main
+      className={`
+        ${workspaceContentVariants()}
+        transition-opacity
+        duration-300
+        ${switchingSession ? "opacity-40" : "opacity-100"}
+      `}
+    >
       <div className="flex h-full min-h-0 flex-1 flex-col gap-4">
         {layout.selectedView === "chat" && (
           <ChatPanel
-            messages={messages}
-            loading={loading}
-            onSend={sendMessage}
-            onSelectOption={answerActiveQuestion}
+            messages={chat.messages}
+            loading={chat.loading}
+            onSend={chat.sendMessage}
+            onSelectOption={chat.answerActiveQuestion}
           />
         )}
 
@@ -65,10 +88,10 @@ export function WorkspaceContent() {
             {/* Chat */}
             <div className="h-full min-h-0 overflow-hidden">
               <ChatPanel
-                messages={messages}
-                loading={loading}
-                onSend={sendMessage}
-                onSelectOption={answerActiveQuestion}
+                messages={chat.messages}
+                loading={chat.loading}
+                onSend={chat.sendMessage}
+                onSelectOption={chat.answerActiveQuestion}
               />
             </div>
 

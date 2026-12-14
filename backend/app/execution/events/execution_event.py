@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from app.execution.events.event_types import ExecutionEventType
@@ -11,7 +11,7 @@ class ExecutionEvent(BaseModel):
     """
 
     type: ExecutionEventType
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     session_id: str | None = None
     execution_id: int | None = None
     step_number: int | None = None

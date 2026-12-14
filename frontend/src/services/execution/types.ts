@@ -64,6 +64,7 @@ export interface ExecutionHistoryItem {
   session_id: string;
   plan_id: number;
   display_name: string | null;
+  workspace: string | null;
   status: string;
   started_at: string;
   completed_at: string | null;

@@ -1,5 +1,3 @@
-
-
 def test_list_executions(client):
     response = client.get("/executions")
 

@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import {
     Clock,
@@ -107,6 +108,12 @@ function ExecutionRow({ item }: { item: ExecutionHistoryItem }) {
     const [expanded, setExpanded] = useState(false);
     const [steps, setSteps] = useState<ExecutionStepItem[] | null>(null);
     const [loadingSteps, setLoadingSteps] = useState(false);
+    const navigate = useNavigate();
+
+    function openSession(e: React.MouseEvent) {
+        e.stopPropagation();
+        navigate(`/workspace/${item.session_id}`);
+    }
 
     async function toggle() {
         const next = !expanded;
@@ -164,6 +171,15 @@ function ExecutionRow({ item }: { item: ExecutionHistoryItem }) {
                     <span className="text-xs text-white/50">
                         {formatDuration(item.duration_ms)}
                     </span>
+
+                    <button
+                        type="button"
+                        onClick={openSession}
+                        className="rounded-full border border-cyan-400/20 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 transition hover:border-cyan-400/40 hover:bg-cyan-500/20"
+                        title="Open this session"
+                    >
+                        Open
+                    </button>
 
                     <StatusBadge status={item.status} />
                 </div>
